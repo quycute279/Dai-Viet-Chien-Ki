@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TerrainDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/config/terrain_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+terrain_type = 2
+display_name = "Highlands"
+movement_multipliers = Array[float]([0.80, 0.40, 0.35, 0.75, 0.65])
+modifiers_are_provisional = true
+design_notes = "Defensive high ground, increased vision; elevated infantry resist archers below. Numeric effects unresolved."

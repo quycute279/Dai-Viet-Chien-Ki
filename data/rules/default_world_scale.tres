@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="WorldScale" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/config/world_scale.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+pixels_per_meter = 16.0

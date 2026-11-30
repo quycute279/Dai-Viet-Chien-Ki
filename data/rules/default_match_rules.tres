@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MatchRules" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/config/match_rules.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+day_duration_seconds = 360.0
+camps_per_faction = 6
+capitals_per_faction = 1
+population_defeat_ratio = 0.15
+supply_counts_toward_defeat = true

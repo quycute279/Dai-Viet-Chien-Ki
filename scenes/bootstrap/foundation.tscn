@@ -1,0 +1,96 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/bootstrap/bootstrap.gd" id="1"]
+[ext_resource type="Script" path="res://core/session/game_session.gd" id="2"]
+[ext_resource type="Resource" path="res://data/rules/default_match_rules.tres" id="3"]
+[ext_resource type="Resource" path="res://data/rules/default_world_scale.tres" id="4"]
+[ext_resource type="Resource" path="res://data/resources/default_resource_rules.tres" id="5"]
+
+[node name="Foundation" type="Node2D"]
+script = ExtResource("1")
+match_rules = ExtResource("3")
+world_scale = ExtResource("4")
+resource_rules = ExtResource("5")
+
+[node name="GameSession" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="WorldRoot" type="Node2D" parent="."]
+
+[node name="ArmyRoot" type="Node2D" parent="."]
+
+[node name="SystemsRoot" type="Node" parent="."]
+
+[node name="CameraRoot" type="Node2D" parent="."]
+
+[node name="Camera2D" type="Camera2D" parent="CameraRoot"]
+position = Vector2(960, 540)
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="DebugPanel" type="PanelContainer" parent="UILayer"]
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 1100.0
+offset_bottom = 410.0
+
+[node name="Margin" type="MarginContainer" parent="UILayer/DebugPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Content" type="VBoxContainer" parent="UILayer/DebugPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="UILayer/DebugPanel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Phase 0"
+
+[node name="Configuration" type="Label" parent="UILayer/DebugPanel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+
+[node name="State" type="Label" parent="UILayer/DebugPanel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="Description" type="Label" parent="UILayer/DebugPanel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 2
+
+[node name="Controls" type="HBoxContainer" parent="UILayer/DebugPanel/Margin/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Start" type="Button" parent="UILayer/DebugPanel/Margin/Content/Controls"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Start"
+
+[node name="Pause" type="Button" parent="UILayer/DebugPanel/Margin/Content/Controls"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Pause [Space]"
+
+[node name="Finish" type="Button" parent="UILayer/DebugPanel/Margin/Content/Controls"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Finish (debug)"
+
+[node name="Reset" type="Button" parent="UILayer/DebugPanel/Margin/Content/Controls"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Reset"

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TerrainDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/config/terrain_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+terrain_type = 1
+display_name = "Forest"
+movement_multipliers = Array[float]([0.85, 0.55, 0.50, 0.80, 0.75])
+modifiers_are_provisional = true
+design_notes = "Concealment except elephants; reduced archer range and damage. Detection and combat coefficients unresolved."

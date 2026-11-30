@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/config/unit_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+unit_type = 2
+display_name = "Elephant"
+max_health = 300
+attack = 42
+defense = 25
+speed_meters_per_second = 2.8
+attacks_per_second = 0.55
+attack_range_meters = 2.5
+base_morale = 100.0
+vision_meters = 8
+recruitment_food = 350
+recruitment_materiel = 250
+daily_food = 8
+can_attack = true

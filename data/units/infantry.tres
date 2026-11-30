@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/config/unit_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+unit_type = 0
+display_name = "Infantry"
+max_health = 120
+attack = 18
+defense = 16
+speed_meters_per_second = 3.5
+attacks_per_second = 1
+attack_range_meters = 1.5
+base_morale = 100.0
+vision_meters = 8
+recruitment_food = 100
+recruitment_materiel = 50
+daily_food = 2
+can_attack = true

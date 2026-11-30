@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/config/unit_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+unit_type = 4
+display_name = "Supply"
+max_health = 100
+attack = 0
+defense = 5
+speed_meters_per_second = 3
+attacks_per_second = 0
+attack_range_meters = 0
+base_morale = 100.0
+vision_meters = 8
+recruitment_food = 200
+recruitment_materiel = 40
+daily_food = 2
+can_attack = false

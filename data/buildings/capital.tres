@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/config/building_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+building_type = 0
+display_name = "Capital"
+food_capacity = -1
+materiel_capacity = -1
+capacity_is_provisional = false
+proposed_capture_seconds = -1

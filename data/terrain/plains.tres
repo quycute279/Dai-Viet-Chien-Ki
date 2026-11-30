@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TerrainDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/config/terrain_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+terrain_type = 0
+display_name = "Plains"
+movement_multipliers = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0])
+modifiers_are_provisional = true
+design_notes = "No concealment. Cavalry speed advantage and elephant charge are qualitative; no approved numerical bonus."

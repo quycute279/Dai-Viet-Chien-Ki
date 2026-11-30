@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/config/unit_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+unit_type = 1
+display_name = "Cavalry"
+max_health = 110
+attack = 26
+defense = 12
+speed_meters_per_second = 6.5
+attacks_per_second = 0.9
+attack_range_meters = 2
+base_morale = 100.0
+vision_meters = 10
+recruitment_food = 180
+recruitment_materiel = 130
+daily_food = 4
+can_attack = true

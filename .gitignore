@@ -1,3 +1,7 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Local verification output; keep script UIDs and source import metadata.
+/.local/
+*.log
