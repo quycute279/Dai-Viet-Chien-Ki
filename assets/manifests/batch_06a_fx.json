@@ -1,0 +1,33 @@
+{
+  "batch": "batch_06a_fx",
+  "status": "approved",
+  "historical_status": "verified",
+  "period": "13th century",
+  "faction": "dai_viet",
+  "historical_sources": [
+    "Hand-painted dry-brush slash arc, bamboo war arrow with ivory-vermilion fletching, and command pennant move marker."
+  ],
+  "visual_references": [
+    "sample_icon_cmd_attack_v001.png",
+    "sample_icon_cmd_lasso_v001.png",
+    "COLOR_PALETTE.json"
+  ],
+  "assets": [
+    {
+      "id": "fx_melee_slash_v001",
+      "runtime_paths": ["res://assets/runtime/fx/fx_melee_slash_v001.png"],
+      "size_px": [96, 96]
+    },
+    {
+      "id": "fx_arrow_projectile_v001",
+      "runtime_paths": ["res://assets/runtime/fx/fx_arrow_projectile_v001.png"],
+      "size_px": [96, 96]
+    },
+    {
+      "id": "fx_move_marker_v001",
+      "runtime_paths": ["res://assets/runtime/fx/fx_move_marker_v001.png"],
+      "size_px": [96, 96]
+    }
+  ],
+  "reviewer": "user_approved_in_chat"
+}

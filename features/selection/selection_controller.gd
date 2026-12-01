@@ -91,8 +91,9 @@ func issue_order_to_selection(cmd_type: GameTypes.CommandType, world_pos: Vector
 	if ok and (cmd_type == GameTypes.CommandType.MOVE or cmd_type == GameTypes.CommandType.ATTACK):
 		_tap_feedback = {
 			"pos": world_pos,
+			"is_attack": cmd_type == GameTypes.CommandType.ATTACK,
 			"color": Color(0.95, 0.35, 0.35) if cmd_type == GameTypes.CommandType.ATTACK else Color(0.35, 0.95, 0.45),
-			"ttl": 0.45,
+			"ttl": 0.65,
 		}
 		queue_redraw()
 	return ok
@@ -420,7 +421,14 @@ func _draw() -> void:
 			draw_colored_polygon(_lasso_points, Color(0.35, 0.95, 0.50, 0.18))
 		draw_polyline(_lasso_points + PackedVector2Array([_lasso_points[0]]), Color(0.35, 1.0, 0.55, 0.95), 3.0)
 	if not _tap_feedback.is_empty():
-		var t: float = _tap_feedback["ttl"] / 0.45
-		var r: float = lerpf(32.0, 8.0, t)
-		var c: Color = _tap_feedback["color"]
-		draw_arc(_tap_feedback["pos"], r, 0.0, TAU, 24, Color(c.r, c.g, c.b, t), 2.5)
+		var t: float = clampf(_tap_feedback["ttl"] / 0.65, 0.0, 1.0)
+		var pos: Vector2 = _tap_feedback["pos"]
+		var tex_marker: Texture2D = load("res://assets/runtime/fx/fx_move_marker_v001.png") as Texture2D
+		if tex_marker != null:
+			var sz: float = lerpf(42.0, 52.0, 1.0 - t)
+			var mod_c: Color = Color(1.0, 0.6, 0.6, t) if bool(_tap_feedback.get("is_attack", false)) else Color(1.0, 1.0, 1.0, t)
+			draw_texture_rect(tex_marker, Rect2(pos.x - sz * 0.5, pos.y - sz * 0.5, sz, sz), false, mod_c)
+		else:
+			var r: float = lerpf(32.0, 8.0, t)
+			var c: Color = _tap_feedback["color"]
+			draw_arc(pos, r, 0.0, TAU, 24, Color(c.r, c.g, c.b, t), 2.5)

@@ -8,6 +8,9 @@ var _world: WorldContract
 var _world_scale: WorldScale
 var _tracers: Array[Dictionary] = []
 
+var _tex_arrow: Texture2D = load("res://assets/runtime/fx/fx_arrow_projectile_v001.png") as Texture2D
+var _tex_slash: Texture2D = load("res://assets/runtime/fx/fx_melee_slash_v001.png") as Texture2D
+
 
 func setup(
 	p_session: GameSession,
@@ -15,6 +18,7 @@ func setup(
 	p_world: WorldContract,
 	p_world_scale: WorldScale
 ) -> void:
+	z_index = 20
 	_session = p_session
 	_army_manager = p_army_manager
 	_world = p_world
@@ -101,11 +105,14 @@ func _perform_attack(attacker: UnitEntity, target: UnitEntity) -> void:
 	_army_manager.apply_damage(target.entity_id, damage, attacker.entity_id)
 
 	var is_ranged: bool = attacker.definition.unit_type == GameTypes.UnitType.ARCHER
+	var ttl_val: float = 0.24 if is_ranged else 0.26
 	_tracers.append({
 		"from": attacker.position,
 		"to": target.position,
+		"is_ranged": is_ranged,
 		"color": Color(1.0, 0.9, 0.4, 0.9) if is_ranged else Color(1.0, 0.55, 0.3, 0.85),
-		"ttl": 0.14 if is_ranged else 0.08,
+		"ttl": ttl_val,
+		"max_ttl": ttl_val,
 	})
 
 
@@ -121,4 +128,22 @@ func _update_tracers(delta: float) -> void:
 
 func _draw() -> void:
 	for t: Dictionary in _tracers:
-		draw_line(t["from"], t["to"], t["color"], 2.0)
+		var from_p: Vector2 = t["from"]
+		var to_p: Vector2 = t["to"]
+		var max_ttl: float = float(t.get("max_ttl", 0.16))
+		var ttl: float = float(t["ttl"])
+		var progress: float = clampf(1.0 - ttl / maxf(0.001, max_ttl), 0.0, 1.0)
+		var alpha: float = clampf(ttl / maxf(0.001, max_ttl * 0.5), 0.0, 1.0)
+		var angle: float = (to_p - from_p).angle()
+		if bool(t.get("is_ranged", false)) and _tex_arrow != null:
+			var pos: Vector2 = from_p.lerp(to_p, progress) + Vector2(0.0, -18.0)
+			draw_set_transform(pos, angle, Vector2.ONE)
+			draw_texture_rect(_tex_arrow, Rect2(-22.0, -22.0, 44.0, 44.0), false, Color(1.0, 1.0, 1.0, alpha))
+		elif not bool(t.get("is_ranged", false)) and _tex_slash != null:
+			var hit_p: Vector2 = from_p.lerp(to_p, 0.72) + Vector2(0.0, -20.0)
+			var sc: float = lerpf(0.85, 1.20, progress)
+			draw_set_transform(hit_p, angle, Vector2(sc, sc))
+			draw_texture_rect(_tex_slash, Rect2(-32.0, -32.0, 64.0, 64.0), false, Color(1.0, 1.0, 1.0, alpha))
+		else:
+			draw_line(from_p, to_p, t["color"], 2.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

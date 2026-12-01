@@ -119,13 +119,19 @@ func _draw() -> void:
 	var r: float = get_radius()
 	var base_color: Color = TEAM_COLORS.get(team, Color.GRAY)
 
-	# Selection halo
+	# Selection halo (3/4 perspective ground ellipse)
 	if selected:
-		draw_arc(Vector2(0.0, 2.0), r + 7.0, 0.0, TAU, 32, Color(0.35, 1.0, 0.45, 0.95), 2.4)
+		draw_set_transform(Vector2(0.0, 3.0), 0.0, Vector2(1.0, 0.55))
+		draw_arc(Vector2.ZERO, r + 9.0, 0.0, TAU, 32, Color(0.35, 1.0, 0.45, 0.95), 3.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# Team allegiance ground ring + soft elliptical shadow under feet
-	draw_circle(Vector2(2.0, 4.0), r * 0.95, Color(0.0, 0.0, 0.0, 0.32))
-	draw_arc(Vector2(0.0, 2.0), r + 2.0, 0.0, TAU, 24, Color(base_color.r, base_color.g, base_color.b, 0.85), 2.2)
+	draw_set_transform(Vector2(0.0, 3.0), 0.0, Vector2(1.0, 0.55))
+	draw_circle(Vector2(1.5, 2.0), r + 3.0, Color(0.0, 0.0, 0.0, 0.34))
+	draw_arc(Vector2.ZERO, r + 4.0, 0.0, TAU, 28, Color(base_color.r, base_color.g, base_color.b, 0.90), 2.8)
+	if is_king:
+		draw_arc(Vector2.ZERO, r + 6.5, 0.0, TAU, 28, Color(1.0, 0.85, 0.2, 0.92), 2.4)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	var tex: Texture2D = _tex_king if is_king else _unit_textures.get(definition.unit_type, null)
 	if tex != null:
@@ -139,17 +145,12 @@ func _draw() -> void:
 		elif definition.unit_type == GameTypes.UnitType.SUPPLY:
 			sprite_size = 58.0
 		var flip: bool = facing.x < -0.05
-		var top_y: float = -sprite_size + r * 0.65
-		var dst: Rect2 = Rect2(
-			Vector2(sprite_size * 0.5 if flip else -sprite_size * 0.5, top_y),
-			Vector2(-sprite_size if flip else sprite_size, sprite_size)
-		)
-		draw_texture_rect(tex, dst, false)
+		var top_y: float = -sprite_size + 5.0
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
+		draw_texture_rect(tex, Rect2(-sprite_size * 0.5, top_y, sprite_size, sprite_size), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	else:
 		draw_circle(Vector2.ZERO, r, base_color)
-
-	if is_king:
-		draw_arc(Vector2(0.0, 2.0), r + 4.5, 0.0, TAU, 28, Color(1.0, 0.85, 0.2, 0.90), 2.0)
 
 	if health < max_health or selected:
 		var bar_w: float = maxf(26.0, r * 2.4)
