@@ -1,0 +1,29 @@
+{
+  "batch": "batch_07b1_mongol_walk_infantry_archer",
+  "status": "approved",
+  "historical_status": "inferred",
+  "period": "13th century",
+  "faction": "yuan_mongol",
+  "assets": [
+    {
+      "id": "sheet_mongol_infantry_walk_v001",
+      "runtime_paths": ["res://assets/runtime/units/sheet_mongol_infantry_walk_v001.png"],
+      "sheet_size_px": [512, 128],
+      "grid": [4, 1],
+      "frame_size_px": [128, 128],
+      "frame_count": 4,
+      "fps": 7,
+      "pivot": "bottom_center_feet"
+    },
+    {
+      "id": "sheet_mongol_archer_walk_v001",
+      "runtime_paths": ["res://assets/runtime/units/sheet_mongol_archer_walk_v001.png"],
+      "sheet_size_px": [512, 128],
+      "grid": [4, 1],
+      "frame_size_px": [128, 128],
+      "frame_count": 4,
+      "fps": 7,
+      "pivot": "bottom_center_feet"
+    }
+  ]
+}

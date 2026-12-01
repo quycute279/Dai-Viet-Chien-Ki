@@ -1,0 +1,30 @@
+{
+  "batch": "batch_06b2_archer_cavalry_walk",
+  "status": "approved",
+  "historical_status": "verified",
+  "period": "13th century",
+  "faction": "dai_viet",
+  "assets": [
+    {
+      "id": "sheet_tran_archer_walk_v001",
+      "runtime_paths": ["res://assets/runtime/units/sheet_tran_archer_walk_v001.png"],
+      "sheet_size_px": [512, 128],
+      "grid": [4, 1],
+      "frame_size_px": [128, 128],
+      "frame_count": 4,
+      "fps": 8,
+      "pivot": "bottom_center_feet"
+    },
+    {
+      "id": "sheet_tran_cavalry_walk_v001",
+      "runtime_paths": ["res://assets/runtime/units/sheet_tran_cavalry_walk_v001.png"],
+      "sheet_size_px": [512, 128],
+      "grid": [4, 1],
+      "frame_size_px": [128, 128],
+      "frame_count": 4,
+      "fps": 10,
+      "pivot": "bottom_center_feet"
+    }
+  ],
+  "reviewer": "user_approved_in_chat"
+}

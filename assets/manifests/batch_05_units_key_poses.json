@@ -1,0 +1,56 @@
+{
+  "batch": "batch_05_units_key_poses",
+  "status": "approved",
+  "historical_status": "inferred",
+  "period": "13th century",
+  "faction": "dai_viet",
+  "historical_sources": [
+    "Tran dynasty short-sleeved battle tunics, bamboo-shaft spears, round rattan shields, bamboo-horn bows, Sat That arm tattoo, Southeast Asian warhorse & war elephant with wooden howdah, two-wheeled wooden supply cart."
+  ],
+  "uncertain_details": [
+    "King/supreme commander minimalist bronze-and-leather lamellar chestplate and crimson cloak are an inferred/fictional reconstruction."
+  ],
+  "visual_references": [
+    "sample_unit_tran_infantry_v001.png",
+    "COLOR_PALETTE.json"
+  ],
+  "assets": [
+    {
+      "id": "unit_tran_infantry_v001",
+      "runtime_paths": ["res://assets/runtime/units/unit_tran_infantry_v001.png"],
+      "size_px": [128, 128],
+      "pivot": "bottom_center_feet"
+    },
+    {
+      "id": "unit_tran_archer_v001",
+      "runtime_paths": ["res://assets/runtime/units/unit_tran_archer_v001.png"],
+      "size_px": [128, 128],
+      "pivot": "bottom_center_feet"
+    },
+    {
+      "id": "unit_tran_cavalry_v001",
+      "runtime_paths": ["res://assets/runtime/units/unit_tran_cavalry_v001.png"],
+      "size_px": [128, 128],
+      "pivot": "bottom_center_feet"
+    },
+    {
+      "id": "unit_tran_elephant_v001",
+      "runtime_paths": ["res://assets/runtime/units/unit_tran_elephant_v001.png"],
+      "size_px": [192, 192],
+      "pivot": "bottom_center_feet"
+    },
+    {
+      "id": "unit_tran_supply_v001",
+      "runtime_paths": ["res://assets/runtime/units/unit_tran_supply_v001.png"],
+      "size_px": [128, 128],
+      "pivot": "bottom_center_feet"
+    },
+    {
+      "id": "unit_tran_king_v001",
+      "runtime_paths": ["res://assets/runtime/units/unit_tran_king_v001.png"],
+      "size_px": [128, 128],
+      "pivot": "bottom_center_feet"
+    }
+  ],
+  "reviewer": "user_approved_in_chat"
+}

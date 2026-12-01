@@ -1,0 +1,35 @@
+{
+  "batch": "batch_03a_terrain_base",
+  "status": "approved",
+  "historical_status": "inferred",
+  "period": "13th century",
+  "faction": "dai_viet",
+  "historical_sources": [
+    "Northern/Red River Delta meadow grass, compacted dirt march roads, and central river crossing inspired by 13th-century Dai Viet terrain."
+  ],
+  "visual_references": [
+    "sample_terrain_plains_grass_v001.png",
+    "COLOR_PALETTE.json"
+  ],
+  "assets": [
+    {
+      "id": "terrain_plains_grass_v001",
+      "runtime_paths": ["res://assets/runtime/terrain/terrain_plains_grass_v001.png"],
+      "size_px": [256, 256],
+      "seamless": true
+    },
+    {
+      "id": "terrain_road_dirt_v001",
+      "runtime_paths": ["res://assets/runtime/terrain/terrain_road_dirt_v001.png"],
+      "size_px": [256, 128],
+      "seamless_axis": "x"
+    },
+    {
+      "id": "terrain_river_water_v001",
+      "runtime_paths": ["res://assets/runtime/terrain/terrain_river_water_v001.png"],
+      "size_px": [192, 256],
+      "seamless_axis": "y"
+    }
+  ],
+  "reviewer": "user_approved_in_chat"
+}

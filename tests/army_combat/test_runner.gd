@@ -478,7 +478,8 @@ func _test_lifecycle() -> void:
 
 
 func _test_sandbox() -> void:
-	var packed: PackedScene = load("res://tests/army_combat/army_combat_sandbox.tscn") as PackedScene
+	# The playable prototype owns army_combat_sandbox; exercise ArmySimulation in its own lab.
+	var packed: PackedScene = load("res://tests/army_combat/army_simulation_sandbox.tscn") as PackedScene
 	var sandbox: Node = packed.instantiate()
 	root.add_child(sandbox)
 	await process_frame

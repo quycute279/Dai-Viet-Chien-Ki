@@ -1,0 +1,39 @@
+{
+  "batch": "batch_02_hud_icons",
+  "status": "approved",
+  "historical_status": "verified",
+  "period": "13th century",
+  "faction": "dai_viet",
+  "historical_sources": [
+    "Traditional woven bamboo rice grain basket and rattan-woven round shield (mộc mây) with bamboo-shaft iron-tipped spears consistent with Dai Viet infantry equipment."
+  ],
+  "visual_references": [
+    "sample_ui_panel_frame_v001.png",
+    "COLOR_PALETTE.json"
+  ],
+  "assets": [
+    {
+      "id": "ui_minimap_frame_v001",
+      "runtime_paths": [
+        "res://assets/runtime/ui/ui_minimap_frame_v001.png"
+      ],
+      "size_px": [274, 160],
+      "nine_slice_margins_px": [34, 34, 34, 34]
+    },
+    {
+      "id": "icon_resource_food_v001",
+      "runtime_paths": [
+        "res://assets/runtime/icons/icon_resource_food_v001.png"
+      ],
+      "size_px": [64, 64]
+    },
+    {
+      "id": "icon_resource_materiel_v001",
+      "runtime_paths": [
+        "res://assets/runtime/icons/icon_resource_materiel_v001.png"
+      ],
+      "size_px": [64, 64]
+    }
+  ],
+  "reviewer": "user_approved_in_chat"
+}

@@ -1,0 +1,39 @@
+{
+  "batch": "batch_09b_shared_fx",
+  "status": "approved",
+  "historical_status": "inferred",
+  "period": "13th century",
+  "faction": "shared",
+  "assets": [
+    {
+      "id": "fx_hit_spark_v001",
+      "runtime_paths": ["res://assets/runtime/fx/fx_hit_spark_v001.png"],
+      "sheet_size_px": [256, 64],
+      "grid": [4, 1],
+      "frame_size_px": [64, 64],
+      "frame_count": 4,
+      "fps": 14,
+      "pivot": "center"
+    },
+    {
+      "id": "fx_death_smoke_v001",
+      "runtime_paths": ["res://assets/runtime/fx/fx_death_smoke_v001.png"],
+      "sheet_size_px": [256, 64],
+      "grid": [4, 1],
+      "frame_size_px": [64, 64],
+      "frame_count": 4,
+      "fps": 9,
+      "pivot": "bottom_center"
+    },
+    {
+      "id": "fx_dust_puff_v001",
+      "runtime_paths": ["res://assets/runtime/fx/fx_dust_puff_v001.png"],
+      "sheet_size_px": [256, 64],
+      "grid": [4, 1],
+      "frame_size_px": [64, 64],
+      "frame_count": 4,
+      "fps": 8,
+      "pivot": "bottom_center"
+    }
+  ]
+}

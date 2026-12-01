@@ -1,0 +1,21 @@
+{
+  "batch": "batch_09a_mongol_buildings",
+  "status": "approved",
+  "historical_status": "inferred",
+  "period": "13th century",
+  "faction": "yuan_mongol",
+  "assets": [
+    {
+      "id": "building_mongol_capital_v001",
+      "runtime_paths": ["res://assets/runtime/buildings/building_mongol_capital_v001.png"],
+      "size_px": [190, 141],
+      "pivot": "center_base"
+    },
+    {
+      "id": "building_mongol_camp_v001",
+      "runtime_paths": ["res://assets/runtime/buildings/building_mongol_camp_v001.png"],
+      "size_px": [120, 92],
+      "pivot": "center_base"
+    }
+  ]
+}

@@ -1,11 +1,11 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/bootstrap/foundation.tscn" id="1"]
-[ext_resource type="Script" path="res://tests/army_combat/army_sandbox.gd" id="2"]
-[ext_resource type="Resource" path="res://features/armies/default_combat_tuning.tres" id="3"]
+[ext_resource type="Script" path="res://tests/army_combat/army_combat_sandbox.gd" id="2"]
 
 [node name="ArmyCombatSandbox" instance=ExtResource("1")]
-script = ExtResource("2")
-combat_tuning = ExtResource("3")
 sandbox_title = "Developer A | Army & Combat sandbox"
-sandbox_description = "Independent Army & Combat lab. Select blue units, right-click to move or attack."
+sandbox_description = "Left click/drag: select Team A | Shift: add | Right click: Move/Attack | X: Stop | Esc: Clear | Start to simulate."
+
+[node name="SandboxController" type="Node" parent="SystemsRoot" index="0"]
+script = ExtResource("2")
