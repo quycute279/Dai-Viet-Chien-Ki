@@ -7,10 +7,17 @@ const OCHRE: Color = Color(0.788, 0.627, 0.314, 1.0)     # #C9A050
 const SHADOW: Color = Color(0.05, 0.07, 0.09, 0.90)
 
 static var _cached_theme: Theme
+static var _bold_font: Font
 static var _primary_styles: Dictionary = {}
 static var _hud_primary_styles: Dictionary = {}
 static var _hud_secondary_styles: Dictionary = {}
 static var _hud_panel_style: StyleBoxTexture
+
+
+static func get_bold_font() -> Font:
+	if _bold_font == null:
+		_bold_font = load("res://assets/runtime/fonts/philosopher_bold.ttf") as Font
+	return _bold_font
 
 
 static func get_theme() -> Theme:
@@ -18,6 +25,14 @@ static func get_theme() -> Theme:
 		return _cached_theme
 
 	var t: Theme = Theme.new()
+	var reg_font: Font = load("res://assets/runtime/fonts/philosopher_regular.ttf") as Font
+	if reg_font != null:
+		t.default_font = reg_font
+		t.default_font_size = 16
+	var bold_f: Font = get_bold_font()
+	if bold_f != null:
+		t.set_font("font", "Button", bold_f)
+		t.set_font("font", "OptionButton", bold_f)
 
 	# Modal / Menu PanelContainer 9-slice frame (222x144, straight border 14px, corner gusset 25px)
 	var panel_tex: Texture2D = load("res://assets/runtime/ui/ui_panel_frame_normal_v001.png") as Texture2D
@@ -44,18 +59,37 @@ static func get_theme() -> Theme:
 	t.set_color("font_outline_color", "Button", SHADOW)
 	t.set_constant("outline_size", "Button", 3)
 
-	# OptionButton: use compact 38px 9-slice with right padding for dropdown arrow
+	# OptionButton: use compact 38px 9-slice with arrow_margin so dropdown arrow sits cleanly inside rim
 	_ensure_hud_styles()
 	if not _hud_secondary_styles.is_empty():
 		var ob_norm: Texture2D = load("res://assets/runtime/ui/ui_button_hud_secondary_normal_v001.png") as Texture2D
 		var ob_hov: Texture2D = load("res://assets/runtime/ui/ui_button_hud_secondary_hover_v001.png") as Texture2D
 		var ob_prs: Texture2D = load("res://assets/runtime/ui/ui_button_hud_secondary_pressed_v001.png") as Texture2D
-		t.set_stylebox("normal", "OptionButton", _make_9slice(ob_norm, 12, 12, 12, 12, 16, 8, 30, 8))
-		t.set_stylebox("hover", "OptionButton", _make_9slice(ob_hov if ob_hov != null else ob_norm, 12, 12, 12, 12, 16, 8, 30, 8))
-		t.set_stylebox("pressed", "OptionButton", _make_9slice(ob_prs if ob_prs != null else ob_norm, 12, 12, 12, 12, 16, 9, 30, 7))
+		t.set_stylebox("normal", "OptionButton", _make_9slice(ob_norm, 12, 12, 12, 12, 18, 8, 36, 8))
+		t.set_stylebox("hover", "OptionButton", _make_9slice(ob_hov if ob_hov != null else ob_norm, 12, 12, 12, 12, 18, 8, 36, 8))
+		t.set_stylebox("pressed", "OptionButton", _make_9slice(ob_prs if ob_prs != null else ob_norm, 12, 12, 12, 12, 18, 9, 36, 7))
 		t.set_stylebox("focus", "OptionButton", StyleBoxEmpty.new())
+		t.set_constant("arrow_margin", "OptionButton", 16)
 		t.set_color("font_color", "OptionButton", IVORY)
 		t.set_color("font_hover_color", "OptionButton", Color(1.0, 0.96, 0.85, 1.0))
+
+	# PopupMenu (OptionButton dropdown list) matching indigo/ochre palette
+	var pm_panel: StyleBoxFlat = StyleBoxFlat.new()
+	pm_panel.bg_color = Color(0.08, 0.13, 0.18, 0.97)
+	pm_panel.border_color = OCHRE
+	pm_panel.set_border_width_all(2)
+	pm_panel.set_corner_radius_all(3)
+	pm_panel.content_margin_left = 8.0
+	pm_panel.content_margin_top = 6.0
+	pm_panel.content_margin_right = 8.0
+	pm_panel.content_margin_bottom = 6.0
+	var pm_hover: StyleBoxFlat = StyleBoxFlat.new()
+	pm_hover.bg_color = Color(0.71, 0.17, 0.14, 0.88)
+	pm_hover.set_corner_radius_all(2)
+	t.set_stylebox("panel", "PopupMenu", pm_panel)
+	t.set_stylebox("hover", "PopupMenu", pm_hover)
+	t.set_color("font_color", "PopupMenu", IVORY)
+	t.set_color("font_hover_color", "PopupMenu", Color(1.0, 0.96, 0.85, 1.0))
 
 	# CheckButton: clean flat indigo-slate row so toggle switch never collides with wooden bevels
 	var cb_norm: StyleBoxFlat = StyleBoxFlat.new()

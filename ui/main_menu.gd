@@ -63,8 +63,11 @@ func _build_ui() -> void:
 	hbox.add_child(nav_vbox)
 
 	var title: Label = Label.new()
-	title.add_theme_font_size_override("font_size", 40)
+	title.add_theme_font_size_override("font_size", 42)
 	title.add_theme_color_override("font_color", UiThemeBuilder.OCHRE)
+	var bold_f: Font = UiThemeBuilder.get_bold_font()
+	if bold_f != null:
+		title.add_theme_font_override("font", bold_f)
 	title.text = "ĐẠI VIỆT CHIẾN KÍ"
 	nav_vbox.add_child(title)
 
@@ -193,12 +196,24 @@ func _build_codex_panel() -> PanelContainer:
 	var panel: PanelContainer = PanelContainer.new()
 	var vbox: VBoxContainer = _wrap_panel(panel, "CẨM NANG BINH CHỦNG & ĐỊA HÌNH")
 	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	vbox.add_child(scroll)
 
 	var list: VBoxContainer = VBoxContainer.new()
-	list.add_theme_constant_override("separation", 10)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 12)
 	scroll.add_child(list)
+
+	var vn_titles: Dictionary = {
+		GameTypes.UnitType.INFANTRY: "Bộ binh (Lính giáo khiên mây)",
+		GameTypes.UnitType.CAVALRY: "Kỵ binh (Kỵ chiến cơ động)",
+		GameTypes.UnitType.ELEPHANT: "Tượng binh (Voi chiến phá trận)",
+		GameTypes.UnitType.ARCHER: "Cung thủ (Xạ thủ cung nỏ)",
+		GameTypes.UnitType.SUPPLY: "Tiếp vận (Xe đẩy lương nhu)",
+	}
+	var bold_f: Font = UiThemeBuilder.get_bold_font()
 
 	for utype: GameTypes.UnitType in [
 		GameTypes.UnitType.INFANTRY,
@@ -210,18 +225,35 @@ func _build_codex_panel() -> PanelContainer:
 		var def: UnitDefinition = _catalog.get_definition(utype)
 		if def == null:
 			continue
-		var lbl: Label = Label.new()
-		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl.text = "• %s — HP: %.0f | Công: %.0f | Thủ: %.0f | Tốc: %.1fm/s | Tầm: %.1fm | Tuyển: %d Lương / %d Nhu | Ăn: %d/ngày" % [
-			def.display_name, def.max_health, def.attack, def.defense,
+		var card: VBoxContainer = VBoxContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_theme_constant_override("separation", 3)
+		list.add_child(card)
+
+		var name_lbl: Label = Label.new()
+		name_lbl.add_theme_font_size_override("font_size", 18)
+		name_lbl.add_theme_color_override("font_color", UiThemeBuilder.OCHRE)
+		if bold_f != null:
+			name_lbl.add_theme_font_override("font", bold_f)
+		name_lbl.text = "• %s" % vn_titles.get(utype, def.display_name)
+		card.add_child(name_lbl)
+
+		var stat_lbl: Label = Label.new()
+		stat_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		stat_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		stat_lbl.add_theme_font_size_override("font_size", 15)
+		stat_lbl.text = "   Sinh lực: %.0f  |  Công: %.0f  |  Thủ: %.0f  |  Tốc: %.1fm/s  |  Tầm: %.1fm  |  Tuyển: %d Lương / %d Nhu  |  Tiêu hao: %d/ngày" % [
+			def.max_health, def.attack, def.defense,
 			def.speed_meters_per_second, def.attack_range_meters,
 			def.recruitment_food, def.recruitment_materiel, def.daily_food
 		]
-		list.add_child(lbl)
+		card.add_child(stat_lbl)
 
 	list.add_child(HSeparator.new())
 	var terrain_lbl: Label = Label.new()
+	terrain_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	terrain_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	terrain_lbl.add_theme_font_size_override("font_size", 15)
 	terrain_lbl.text = "Địa hình: Đồng bằng (100% tốc độ) | Rừng rậm (ẩn quân trừ Tượng binh, giảm tốc Kỵ/Tượng) | Đồi núi (+25% tầm nhìn, giảm tốc cơ động)."
 	list.add_child(terrain_lbl)
 	return panel
@@ -306,8 +338,11 @@ func _wrap_panel(panel: PanelContainer, header_text: String) -> VBoxContainer:
 	margin.add_child(vbox)
 
 	var h: Label = Label.new()
-	h.add_theme_font_size_override("font_size", 24)
+	h.add_theme_font_size_override("font_size", 26)
 	h.add_theme_color_override("font_color", UiThemeBuilder.OCHRE)
+	var bold_f: Font = UiThemeBuilder.get_bold_font()
+	if bold_f != null:
+		h.add_theme_font_override("font", bold_f)
 	h.text = header_text
 	vbox.add_child(h)
 	vbox.add_child(HSeparator.new())
