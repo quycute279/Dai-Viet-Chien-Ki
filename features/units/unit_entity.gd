@@ -18,6 +18,15 @@ const FOOTPRINT_RADII: Dictionary[GameTypes.UnitType, float] = {
 	GameTypes.UnitType.SUPPLY: 10.0,
 }
 
+var _unit_textures: Dictionary[GameTypes.UnitType, Texture2D] = {
+	GameTypes.UnitType.INFANTRY: load("res://assets/runtime/units/unit_tran_infantry_v001.png") as Texture2D,
+	GameTypes.UnitType.ARCHER: load("res://assets/runtime/units/unit_tran_archer_v001.png") as Texture2D,
+	GameTypes.UnitType.CAVALRY: load("res://assets/runtime/units/unit_tran_cavalry_v001.png") as Texture2D,
+	GameTypes.UnitType.ELEPHANT: load("res://assets/runtime/units/unit_tran_elephant_v001.png") as Texture2D,
+	GameTypes.UnitType.SUPPLY: load("res://assets/runtime/units/unit_tran_supply_v001.png") as Texture2D,
+}
+var _tex_king: Texture2D = load("res://assets/runtime/units/unit_tran_king_v001.png") as Texture2D
+
 var entity_id: int = -1
 var army_id: int = -1
 var team: GameTypes.TeamID = GameTypes.TeamID.NONE
@@ -109,81 +118,44 @@ func _draw() -> void:
 		return
 	var r: float = get_radius()
 	var base_color: Color = TEAM_COLORS.get(team, Color.GRAY)
-	var trim_color: Color = Color(1.0, 0.85, 0.2, 1.0) if is_king else Color(0.10, 0.12, 0.14, 0.9)
-	var angle: float = facing.angle()
 
 	# Selection halo
 	if selected:
-		draw_arc(Vector2.ZERO, r + 6.0, 0.0, TAU, 28, Color(0.35, 1.0, 0.45, 0.95), 2.2)
+		draw_arc(Vector2(0.0, 2.0), r + 7.0, 0.0, TAU, 32, Color(0.35, 1.0, 0.45, 0.95), 2.4)
 
-	# Soft ground shadow
-	draw_circle(Vector2(2.0, 3.0), r * 0.95, Color(0.0, 0.0, 0.0, 0.30))
+	# Team allegiance ground ring + soft elliptical shadow under feet
+	draw_circle(Vector2(2.0, 4.0), r * 0.95, Color(0.0, 0.0, 0.0, 0.32))
+	draw_arc(Vector2(0.0, 2.0), r + 2.0, 0.0, TAU, 24, Color(base_color.r, base_color.g, base_color.b, 0.85), 2.2)
 
-	match definition.unit_type:
-		GameTypes.UnitType.INFANTRY:
-			# Armored body + round shield + spear
-			draw_circle(Vector2.ZERO, r, base_color)
-			draw_arc(Vector2.ZERO, r, 0.0, TAU, 24, trim_color, 2.5 if is_king else 1.5)
-			var spear_tip: Vector2 = Vector2(r * 1.65, 3.0).rotated(angle)
-			draw_line(Vector2(0, 3.0).rotated(angle), spear_tip, Color(0.82, 0.84, 0.88), 2.0)
-			draw_circle(Vector2(r * 0.45, -4.0).rotated(angle), 4.5, Color(0.78, 0.65, 0.35))
-		GameTypes.UnitType.CAVALRY:
-			# Horse silhouette + rider + lance
-			var horse: PackedVector2Array = PackedVector2Array([
-				Vector2(r * 1.25, 0).rotated(angle),
-				Vector2(0, r * 0.65).rotated(angle),
-				Vector2(-r * 1.1, r * 0.45).rotated(angle),
-				Vector2(-r * 1.1, -r * 0.45).rotated(angle),
-				Vector2(0, -r * 0.65).rotated(angle),
-			])
-			draw_colored_polygon(horse, Color(0.46, 0.30, 0.18, 1.0))
-			draw_polyline(horse + PackedVector2Array([horse[0]]), trim_color, 1.5)
-			draw_circle(Vector2.ZERO, r * 0.55, base_color)
-			draw_line(Vector2.ZERO, Vector2(r * 1.6, 4.0).rotated(angle), Color(0.85, 0.85, 0.90), 2.0)
-		GameTypes.UnitType.ELEPHANT:
-			# War elephant body + tusks + royal howdah
-			var body_rect: PackedVector2Array = PackedVector2Array([
-				Vector2(r * 0.95, -r * 0.65).rotated(angle),
-				Vector2(r * 0.95, r * 0.65).rotated(angle),
-				Vector2(-r * 0.9, r * 0.72).rotated(angle),
-				Vector2(-r * 0.9, -r * 0.72).rotated(angle),
-			])
-			draw_colored_polygon(body_rect, Color(0.45, 0.46, 0.48, 1.0))
-			draw_polyline(body_rect + PackedVector2Array([body_rect[0]]), trim_color, 2.0)
-			# Tusks
-			draw_line(Vector2(r * 0.8, -6).rotated(angle), Vector2(r * 1.35, -9).rotated(angle), Color(0.96, 0.94, 0.85), 3.0)
-			draw_line(Vector2(r * 0.8, 6).rotated(angle), Vector2(r * 1.35, 9).rotated(angle), Color(0.96, 0.94, 0.85), 3.0)
-			# Howdah in team color
-			draw_circle(Vector2.ZERO, r * 0.52, base_color)
-			draw_arc(Vector2.ZERO, r * 0.52, 0.0, TAU, 16, Color(0.95, 0.82, 0.30), 2.0)
-		GameTypes.UnitType.ARCHER:
-			# Hooded archer + bow arc
-			draw_circle(Vector2.ZERO, r * 0.88, base_color)
-			draw_arc(Vector2.ZERO, r * 0.88, 0.0, TAU, 18, trim_color, 1.5)
-			draw_arc(Vector2(3.0, 0.0).rotated(angle), r * 0.95, angle - 0.9, angle + 0.9, 10, Color(0.75, 0.52, 0.25), 2.2)
-		GameTypes.UnitType.SUPPLY:
-			# Supply cart + crates + cross emblem
-			var cart: PackedVector2Array = PackedVector2Array([
-				Vector2(r, -r * 0.75).rotated(angle),
-				Vector2(r, r * 0.75).rotated(angle),
-				Vector2(-r, r * 0.75).rotated(angle),
-				Vector2(-r, -r * 0.75).rotated(angle),
-			])
-			draw_colored_polygon(cart, Color(0.55, 0.40, 0.24, 1.0))
-			draw_polyline(cart + PackedVector2Array([cart[0]]), base_color, 2.0)
-			draw_circle(Vector2.ZERO, 6.0, base_color.lightened(0.2))
-			draw_line(Vector2(-3.5, 0), Vector2(3.5, 0), Color.WHITE, 1.8)
-			draw_line(Vector2(0, -3.5), Vector2(0, 3.5), Color.WHITE, 1.8)
+	var tex: Texture2D = _tex_king if is_king else _unit_textures.get(definition.unit_type, null)
+	if tex != null:
+		var sprite_size: float = 54.0
+		if is_king:
+			sprite_size = 66.0
+		elif definition.unit_type == GameTypes.UnitType.CAVALRY:
+			sprite_size = 66.0
+		elif definition.unit_type == GameTypes.UnitType.ELEPHANT:
+			sprite_size = 96.0
+		elif definition.unit_type == GameTypes.UnitType.SUPPLY:
+			sprite_size = 58.0
+		var flip: bool = facing.x < -0.05
+		var top_y: float = -sprite_size + r * 0.65
+		var dst: Rect2 = Rect2(
+			Vector2(sprite_size * 0.5 if flip else -sprite_size * 0.5, top_y),
+			Vector2(-sprite_size if flip else sprite_size, sprite_size)
+		)
+		draw_texture_rect(tex, dst, false)
+	else:
+		draw_circle(Vector2.ZERO, r, base_color)
 
 	if is_king:
-		# Golden crown emblem
-		draw_circle(Vector2.ZERO, 6.5, Color(1.0, 0.85, 0.2, 1.0))
-		draw_arc(Vector2.ZERO, r + 2.0, 0.0, TAU, 24, Color(1.0, 0.85, 0.2, 0.85), 2.0)
+		draw_arc(Vector2(0.0, 2.0), r + 4.5, 0.0, TAU, 28, Color(1.0, 0.85, 0.2, 0.90), 2.0)
 
 	if health < max_health or selected:
-		var bar_w: float = maxf(22.0, r * 2.2)
-		var bar_h: float = 3.5
-		var bar_pos: Vector2 = Vector2(-bar_w * 0.5, -r - 10.0)
+		var bar_w: float = maxf(26.0, r * 2.4)
+		var bar_h: float = 3.8
+		var bar_y: float = -62.0 if is_king else (-88.0 if definition.unit_type == GameTypes.UnitType.ELEPHANT else -52.0)
+		var bar_pos: Vector2 = Vector2(-bar_w * 0.5, bar_y)
 		draw_rect(Rect2(bar_pos, Vector2(bar_w, bar_h)), Color(0.1, 0.1, 0.1, 0.88), true)
 		var ratio: float = clampf(health / max_health, 0.0, 1.0)
 		var fill_color: Color = Color(0.25, 0.9, 0.35) if ratio > 0.4 else Color(0.95, 0.3, 0.25)
