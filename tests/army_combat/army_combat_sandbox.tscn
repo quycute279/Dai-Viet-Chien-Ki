@@ -1,7 +1,11 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/bootstrap/foundation.tscn" id="1"]
+[ext_resource type="Script" path="res://tests/army_combat/army_sandbox.gd" id="2"]
+[ext_resource type="Resource" path="res://features/armies/default_combat_tuning.tres" id="3"]
 
 [node name="ArmyCombatSandbox" instance=ExtResource("1")]
+script = ExtResource("2")
+combat_tuning = ExtResource("3")
 sandbox_title = "Developer A | Army & Combat sandbox"
-sandbox_description = "Add A-owned gameplay under ArmyRoot and SystemsRoot in this scene.\nDepends only on shared Phase 0 foundation; no World & Strategy implementation required."
+sandbox_description = "Independent Army & Combat lab. Select blue units, right-click to move or attack."

@@ -50,3 +50,38 @@ GDD ghi rõ bảng là điểm khởi đầu cần cân bằng, nhất là arche
 7. Morale/logistics/vision chi tiết và AI/multiplayer là giai đoạn sau. Không chốt bằng fixture test.
 
 Chỉ có config cho số đã có nguồn. Những quyết định mở phải cập nhật tài liệu này và test chấp nhận trước khi trở thành luật sản phẩm.
+
+## Army & Combat prototype — yêu cầu mở rộng A1–A12 (2026-11-30)
+
+Yêu cầu FULL ARMY & COMBAT mới mở rộng handoff Phase 1A: cho phép formation,
+ammo, charge, morale, healing API và tactical unit behavior. Không triển khai strategic AI,
+inventory, clock, capture hay victory. Shared signatures/schema/input map giữ nguyên.
+Các giá trị sau là **prototype cấu hình được**, không phải luật GDD đã chốt:
+
+- Damage dùng `ATK * defense_scale / (defense_scale + DEF)`, defense_scale=100;
+  hit tức thì, cooldown=1/ASPD, projectile chỉ là visual. Không tích lũy đòn khi lag.
+- Ammo archer=30, mỗi hit tốn 1; replenish/heal chỉ qua API explicit, caller B giữ chi phí.
+- Morale: stable>=60, shaken>=40, panicked>=20, routed<20; attack multipliers
+  1/.85/.65/0, speed 1/.95/.8/1.1; routed phục hồi tới >=40 mới nhận lệnh thường.
+  Casualty trừ 8 morale cho member sống cùng army; recovery .5/s sau 8 s không combat,
+  chỉ khi không có morale penalty source âm; không có tự hồi HP.
+- Elephant charge chỉ plains, kích hoạt chase >=4 m, duration 2 s, cooldown 12 s,
+  attack×1.5 và speed×1.4; hit charge trừ 6 morale mục tiêu, không có splash damage.
+- Infantry HOLD defense×1.1. Archer forest range×.65. Các atk/def/vision địa hình khác
+  do WorldContract trả về; sandbox thử archer forest ATK×.75, highland DEF×1.15/VIS×1.2.
+- Formation width=8, spacing=1.4 m; arrival=.15 m; soft separation radius=.65 m,
+  strength=.7, giảm separation khi bị kẹt 1 s để nhường đường. Không hard collision.
+- Tactical search mỗi .25 s, stagger theo ID; repath >=.6 s, target dịch >=1 m;
+  auto chase leash=16 m, explicit attack cũng bị giới hạn leash và timeout 15 s.
+  MOVE/RETREAT không acquire; HOLD/STOP chỉ bắn trong range, STOP không chase.
+  Điểm tiếp cận là .85×range; cavalry ưu tiên archer/supply bằng distance²×.8.
+- Match-local unit ID block do root cấp (sandbox [0,1000000), mock building>=1000000).
+  Baseline population đóng băng lần đầu Preparation→Playing; recruitment không sửa baseline.
+  Split/merge phân bổ lại initial member count và casualties; modifiers đi theo army đích,
+  split sao chép policy nguồn, merge khác policy bị từ chối để tránh mất logistics penalties.
+- Vision/LOS và building damage cần adapter injected vì shared WorldContract hiện chưa có
+  hai capability này. Mặc định chỉ units; không coi unknown terrain/nav là passable.
+
+Toàn bộ knobs nằm trong `features/armies/army_combat_tuning.gd`; acceptance tests nằm
+trong `tests/army_combat/`. Hướng dẫn A ghi exact signatures API bổ sung để B review;
+không đổi `core/`, `data/`, F5 hoặc sandbox B.
