@@ -1,0 +1,29 @@
+{
+  "batch": "batch_06c1_infantry_archer_attack",
+  "status": "approved",
+  "historical_status": "inferred",
+  "period": "13th century",
+  "faction": "dai_viet",
+  "assets": [
+    {
+      "id": "sheet_tran_infantry_attack_v001",
+      "runtime_paths": ["res://assets/runtime/units/sheet_tran_infantry_attack_v001.png"],
+      "sheet_size_px": [512, 128],
+      "grid": [4, 1],
+      "frame_size_px": [128, 128],
+      "frame_count": 4,
+      "fps": 10,
+      "pivot": "bottom_center_feet"
+    },
+    {
+      "id": "sheet_tran_archer_attack_v001",
+      "runtime_paths": ["res://assets/runtime/units/sheet_tran_archer_attack_v001.png"],
+      "sheet_size_px": [512, 128],
+      "grid": [4, 1],
+      "frame_size_px": [128, 128],
+      "frame_count": 4,
+      "fps": 10,
+      "pivot": "bottom_center_feet"
+    }
+  ]
+}

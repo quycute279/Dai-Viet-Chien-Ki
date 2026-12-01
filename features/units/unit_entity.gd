@@ -34,7 +34,13 @@ var _walk_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
 	GameTypes.UnitType.SUPPLY: load("res://assets/runtime/units/sheet_tran_supply_walk_v001.png") as Texture2D,
 }
 var _sheet_king_walk: Texture2D = load("res://assets/runtime/units/sheet_tran_king_walk_v001.png") as Texture2D
+var _attack_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
+	GameTypes.UnitType.INFANTRY: load("res://assets/runtime/units/sheet_tran_infantry_attack_v001.png") as Texture2D,
+	GameTypes.UnitType.ARCHER: load("res://assets/runtime/units/sheet_tran_archer_attack_v001.png") as Texture2D,
+}
 var _anim_time: float = 0.0
+var _attack_anim_timer: float = 0.0
+var _prev_attack_cooldown: float = 0.0
 var _last_pos: Vector2 = Vector2.ZERO
 var _is_moving: bool = false
 
@@ -91,6 +97,15 @@ func setup(
 func _process(delta: float) -> void:
 	if not alive:
 		return
+	var attack_sheet: Texture2D = null if (definition == null or is_king) else _attack_sheets.get(definition.unit_type, null)
+	if attack_cooldown > _prev_attack_cooldown + 0.05 and attack_sheet != null:
+		_attack_anim_timer = 0.40
+	_prev_attack_cooldown = attack_cooldown
+	var attack_redraw: bool = false
+	if _attack_anim_timer > 0.0:
+		_attack_anim_timer = maxf(0.0, _attack_anim_timer - delta)
+		attack_redraw = true
+
 	var moved: bool = position.distance_squared_to(_last_pos) > 0.25 or order_state == OrderState.MOVE or order_state == OrderState.RETREAT
 	_last_pos = position
 	var has_walk: bool = definition != null and ((is_king and _sheet_king_walk != null) or (not is_king and _walk_sheets.has(definition.unit_type) and _walk_sheets[definition.unit_type] != null))
@@ -101,6 +116,8 @@ func _process(delta: float) -> void:
 	elif _is_moving:
 		_is_moving = false
 		_anim_time = 0.0
+		queue_redraw()
+	elif attack_redraw:
 		queue_redraw()
 
 
@@ -177,7 +194,16 @@ func _draw() -> void:
 		var top_y: float = -sprite_size + 5.0
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
 		var walk_sheet: Texture2D = _sheet_king_walk if is_king else _walk_sheets.get(definition.unit_type, null)
-		if _is_moving and walk_sheet != null:
+		var attack_sheet: Texture2D = null if is_king else _attack_sheets.get(definition.unit_type, null)
+		if _attack_anim_timer > 0.0 and attack_sheet != null:
+			var atk_cell: float = 128.0
+			var atk_idx: int = clampi(int(floorf((0.40 - _attack_anim_timer) * 10.0)), 0, 3)
+			draw_texture_rect_region(
+				attack_sheet,
+				Rect2(-sprite_size * 0.5, top_y, sprite_size, sprite_size),
+				Rect2(float(atk_idx) * atk_cell, 0.0, atk_cell, atk_cell)
+			)
+		elif _is_moving and walk_sheet != null:
 			var cell_px: float = 192.0 if (not is_king and definition.unit_type == GameTypes.UnitType.ELEPHANT) else 128.0
 			var fps: float = 10.0 if (not is_king and definition.unit_type == GameTypes.UnitType.CAVALRY) else (6.0 if (not is_king and definition.unit_type == GameTypes.UnitType.ELEPHANT) else 7.0)
 			var frame_idx: int = int(floorf(_anim_time * fps)) % 4
