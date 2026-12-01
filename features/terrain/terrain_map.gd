@@ -9,6 +9,10 @@ var _plains: TerrainDefinition = load("res://data/terrain/plains.tres") as Terra
 var _forest: TerrainDefinition = load("res://data/terrain/forest.tres") as TerrainDefinition
 var _highlands: TerrainDefinition = load("res://data/terrain/highlands.tres") as TerrainDefinition
 
+var _tex_grass: Texture2D = load("res://assets/runtime/terrain/terrain_plains_grass_v001.png") as Texture2D
+var _tex_road: Texture2D = load("res://assets/runtime/terrain/terrain_road_dirt_v001.png") as Texture2D
+var _tex_river: Texture2D = load("res://assets/runtime/terrain/terrain_river_water_v001.png") as Texture2D
+
 var _forest_zones: Array[Rect2] = [
 	Rect2(900.0, 220.0, 620.0, 380.0),
 	Rect2(2320.0, 220.0, 620.0, 380.0),
@@ -31,6 +35,7 @@ var _astar: AStarGrid2D = AStarGrid2D.new()
 
 
 func _init() -> void:
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_astar.region = Rect2i(0, 0, int(MAP_SIZE.x / CELL_SIZE), int(MAP_SIZE.y / CELL_SIZE))
 	_astar.cell_size = Vector2(CELL_SIZE, CELL_SIZE)
 	_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_AT_LEAST_ONE_WALKABLE
@@ -87,27 +92,28 @@ func _world_to_cell(pos: Vector2) -> Vector2i:
 
 
 func _draw() -> void:
-	# Rich grassy plains base
-	draw_rect(get_map_rect(), Color(0.24, 0.36, 0.20, 1.0), true)
+	# Rich hand-painted grassy plains base
+	if _tex_grass != null:
+		draw_texture_rect_region(_tex_grass, get_map_rect(), get_map_rect())
+	else:
+		draw_rect(get_map_rect(), Color(0.24, 0.36, 0.20, 1.0), true)
 
-	# Subtle meadow patches for visual depth
-	for i: int in 24:
-		var px: float = float((i * 397) % 3600 + 120)
-		var py: float = float((i * 251) % 1920 + 120)
-		draw_circle(Vector2(px, py), 90.0 + float(i % 4) * 35.0, Color(0.27, 0.40, 0.22, 0.35))
-
-	# 3-lane dirt/stone roads
-	var road_outer: Color = Color(0.36, 0.31, 0.22, 0.65)
-	var road_inner: Color = Color(0.45, 0.39, 0.28, 0.60)
+	# 3-lane compacted dirt march roads
 	for lane_y: float in [330.0, 1080.0, 1830.0]:
-		draw_rect(Rect2(200.0, lane_y - 46.0, 3440.0, 92.0), road_outer, true)
-		draw_rect(Rect2(200.0, lane_y - 26.0, 3440.0, 52.0), road_inner, true)
+		if _tex_road != null:
+			draw_texture_rect_region(_tex_road, Rect2(200.0, lane_y - 64.0, 3440.0, 128.0), Rect2(0.0, 0.0, 3440.0, 128.0))
+		else:
+			draw_rect(Rect2(200.0, lane_y - 46.0, 3440.0, 92.0), Color(0.36, 0.31, 0.22, 0.65), true)
+			draw_rect(Rect2(200.0, lane_y - 26.0, 3440.0, 52.0), Color(0.45, 0.39, 0.28, 0.60), true)
 
 	# Central river dividing East & West
-	var river_rect: Rect2 = Rect2(1875.0, 0.0, 90.0, MAP_SIZE.y)
-	draw_rect(Rect2(1863.0, 0.0, 114.0, MAP_SIZE.y), Color(0.42, 0.38, 0.28, 0.8), true)
-	draw_rect(river_rect, Color(0.14, 0.38, 0.56, 0.92), true)
-	draw_rect(Rect2(1905.0, 0.0, 30.0, MAP_SIZE.y), Color(0.22, 0.50, 0.70, 0.45), true)
+	if _tex_river != null:
+		draw_texture_rect_region(_tex_river, Rect2(1824.0, 0.0, 192.0, MAP_SIZE.y), Rect2(0.0, 0.0, 192.0, MAP_SIZE.y))
+	else:
+		var river_rect: Rect2 = Rect2(1875.0, 0.0, 90.0, MAP_SIZE.y)
+		draw_rect(Rect2(1863.0, 0.0, 114.0, MAP_SIZE.y), Color(0.42, 0.38, 0.28, 0.8), true)
+		draw_rect(river_rect, Color(0.14, 0.38, 0.56, 0.92), true)
+		draw_rect(Rect2(1905.0, 0.0, 30.0, MAP_SIZE.y), Color(0.22, 0.50, 0.70, 0.45), true)
 
 	# 3 wooden/stone bridges across the river
 	for br: Rect2 in _bridges:
