@@ -18,6 +18,7 @@ var additive_mode: bool = false
 var _session: GameSession
 var _army_contract: ArmyContract
 var _camera_controller: CameraController
+var _audio: AudioManager
 var _selected_ids: PackedInt64Array = PackedInt64Array()
 
 # Pointer / Touch state
@@ -74,6 +75,10 @@ func get_selected_ids() -> PackedInt64Array:
 	return _selected_ids.duplicate()
 
 
+func set_audio_manager(p_audio: AudioManager) -> void:
+	_audio = p_audio
+
+
 func clear_selection() -> void:
 	_set_selection(PackedInt64Array())
 
@@ -89,6 +94,8 @@ func issue_order_to_selection(cmd_type: GameTypes.CommandType, world_pos: Vector
 	cmd.target_entity_id = target_id
 	var ok: bool = _army_contract.submit_command(cmd)
 	if ok and (cmd_type == GameTypes.CommandType.MOVE or cmd_type == GameTypes.CommandType.ATTACK):
+		if _audio != null:
+			_audio.play_sfx("order_attack" if cmd_type == GameTypes.CommandType.ATTACK else "order_move", 0.12)
 		_tap_feedback = {
 			"pos": world_pos,
 			"is_attack": cmd_type == GameTypes.CommandType.ATTACK,

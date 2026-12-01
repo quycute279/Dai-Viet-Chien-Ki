@@ -6,6 +6,7 @@ var _session: GameSession
 var _army_manager: ArmyManager
 var _world: WorldContract
 var _world_scale: WorldScale
+var _audio: AudioManager
 var _tracers: Array[Dictionary] = []
 
 var _tex_arrow: Texture2D = load("res://assets/runtime/fx/fx_arrow_projectile_v001.png") as Texture2D
@@ -29,6 +30,10 @@ func setup(
 
 func set_world_contract(p_world: WorldContract) -> void:
 	_world = p_world
+
+
+func set_audio_manager(p_audio: AudioManager) -> void:
+	_audio = p_audio
 
 
 func _physics_process(delta: float) -> void:
@@ -107,6 +112,10 @@ func _perform_attack(attacker: UnitEntity, target: UnitEntity) -> void:
 	_army_manager.apply_damage(target.entity_id, damage, attacker.entity_id)
 
 	var is_ranged: bool = attacker.definition.unit_type == GameTypes.UnitType.ARCHER
+	if _audio != null:
+		_audio.play_sfx("bow_shoot" if is_ranged else "melee_hit", 0.08)
+		if not target.alive:
+			_audio.play_sfx("unit_death", 0.12)
 	var ttl_val: float = 0.24 if is_ranged else 0.26
 	_tracers.append({
 		"kind": "tracer",

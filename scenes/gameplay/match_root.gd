@@ -21,6 +21,7 @@ var _camera_controller: CameraController
 var _logistics_system: LogisticsSystem
 var _ai_controller: AIController
 var _fog_of_war: FogOfWar
+var _audio_manager: AudioManager
 
 var _settings: SettingsStore = SettingsStore.new()
 var _hud: MatchHud
@@ -115,6 +116,14 @@ func _ready() -> void:
 
 	_setup_ui(debug_panel)
 
+	_audio_manager = AudioManager.new()
+	_audio_manager.name = "AudioManager"
+	add_child(_audio_manager)
+	_audio_manager.apply_settings(_settings)
+	_audio_manager.play_bgm("menu")
+	_combat_system.set_audio_manager(_audio_manager)
+	_selection.set_audio_manager(_audio_manager)
+
 	_session.state_changed.connect(_on_session_state_changed)
 	_session.match_finished.connect(_on_match_finished)
 	_session.session_reset.connect(_on_session_reset)
@@ -192,17 +201,24 @@ func _on_start_match_requested(player_team: GameTypes.TeamID, ai_difficulty: int
 		_session.reset()
 		await get_tree().process_frame
 	_session.transition_to(GameTypes.MatchState.PLAYING)
+	if _audio_manager != null:
+		_audio_manager.play_sfx("ui_click", 0.05)
+		_audio_manager.play_bgm("battle")
 
 
 func _on_settings_applied() -> void:
 	_camera_controller.pan_speed = 900.0 * _settings.camera_speed_mult
 	_hud.set_mobile_controls_visible(_settings.show_mobile_controls)
+	if _audio_manager != null:
+		_audio_manager.apply_settings(_settings)
 	if not _in_main_menu and _session.state == GameTypes.MatchState.PAUSED:
 		_main_menu.visible = false
 		_pause_menu.visible = true
 
 
 func _on_pause_requested() -> void:
+	if _audio_manager != null:
+		_audio_manager.play_sfx("ui_click", 0.05)
 	if _session.state == GameTypes.MatchState.PLAYING:
 		_session.transition_to(GameTypes.MatchState.PAUSED)
 	elif _session.state == GameTypes.MatchState.PAUSED:
@@ -215,6 +231,8 @@ func _restart_match() -> void:
 	_session.reset()
 	await get_tree().process_frame
 	_session.transition_to(GameTypes.MatchState.PLAYING)
+	if _audio_manager != null:
+		_audio_manager.play_bgm("battle")
 
 
 func _return_to_main_menu() -> void:
@@ -224,6 +242,8 @@ func _return_to_main_menu() -> void:
 	_hud.visible = false
 	_session.reset()
 	_main_menu.visible = true
+	if _audio_manager != null:
+		_audio_manager.play_bgm("menu")
 
 
 func _on_session_state_changed(_previous: GameTypes.MatchState, current: GameTypes.MatchState) -> void:
@@ -242,6 +262,9 @@ func _on_match_finished(winner: GameTypes.TeamID, reason: GameTypes.MatchEndReas
 	var camps_a: int = _world_manager.query_buildings(GameTypes.TeamID.TEAM_A, GameTypes.BuildingType.CAMP).size()
 	var camps_b: int = _world_manager.query_buildings(GameTypes.TeamID.TEAM_B, GameTypes.BuildingType.CAMP).size()
 	_victory_screen.show_result(winner, _selection.controlled_team, reason, day, pop_a, pop_b, camps_a, camps_b)
+	if _audio_manager != null:
+		_audio_manager.play_sfx("victory", 0.5)
+		_audio_manager.play_bgm("menu")
 
 
 func _spawn_initial_forces() -> void:

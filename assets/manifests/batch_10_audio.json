@@ -1,0 +1,18 @@
+{
+  "batch": "batch_10_audio",
+  "status": "approved",
+  "historical_status": "inferred",
+  "period": "13th century",
+  "faction": "shared",
+  "assets": [
+    {"id": "bgm_menu_peace", "runtime_paths": ["res://assets/runtime/audio/bgm_menu_peace.wav"]},
+    {"id": "bgm_battle_drums", "runtime_paths": ["res://assets/runtime/audio/bgm_battle_drums.wav"]},
+    {"id": "sfx_ui_click", "runtime_paths": ["res://assets/runtime/audio/sfx_ui_click.wav"]},
+    {"id": "sfx_order_move", "runtime_paths": ["res://assets/runtime/audio/sfx_order_move.wav"]},
+    {"id": "sfx_order_attack", "runtime_paths": ["res://assets/runtime/audio/sfx_order_attack.wav"]},
+    {"id": "sfx_melee_hit", "runtime_paths": ["res://assets/runtime/audio/sfx_melee_hit.wav"]},
+    {"id": "sfx_bow_shoot", "runtime_paths": ["res://assets/runtime/audio/sfx_bow_shoot.wav"]},
+    {"id": "sfx_unit_death", "runtime_paths": ["res://assets/runtime/audio/sfx_unit_death.wav"]},
+    {"id": "sfx_victory_fanfare", "runtime_paths": ["res://assets/runtime/audio/sfx_victory_fanfare.wav"]}
+  ]
+}
