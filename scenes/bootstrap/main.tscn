@@ -1,5 +1,11 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/bootstrap/foundation.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/gameplay/match_root.gd" id="2"]
 
 [node name="Bootstrap" instance=ExtResource("1")]
+sandbox_title = "DAI VIET CHIEN KI"
+sandbox_description = "WASD/Wheel: Camera | LMB: Select | RMB: Move/Attack | X: Stop | Space: Pause | Start to play."
+
+[node name="MatchRoot" type="Node" parent="SystemsRoot" index="0"]
+script = ExtResource("2")

@@ -1,7 +1,11 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/bootstrap/foundation.tscn" id="1"]
+[ext_resource type="Script" path="res://tests/army_combat/army_combat_sandbox.gd" id="2"]
 
 [node name="ArmyCombatSandbox" instance=ExtResource("1")]
 sandbox_title = "Developer A | Army & Combat sandbox"
-sandbox_description = "Add A-owned gameplay under ArmyRoot and SystemsRoot in this scene.\nDepends only on shared Phase 0 foundation; no World & Strategy implementation required."
+sandbox_description = "Left click/drag: select Team A | Shift: add | Right click: Move/Attack | X: Stop | Esc: Clear | Start to simulate."
+
+[node name="SandboxController" type="Node" parent="SystemsRoot" index="0"]
+script = ExtResource("2")

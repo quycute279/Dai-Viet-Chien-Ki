@@ -1,0 +1,312 @@
+class_name MatchHud
+extends Control
+## Responsive PC + Mobile HUD with Minimap, Inspector, Touch Controls, Camera D-Pad, and Recruitment.
+
+signal recruit_requested(unit_type: GameTypes.UnitType)
+signal ai_toggled(enabled: bool)
+signal pause_requested
+
+var _session: GameSession
+var _world_manager: WorldManager
+var _army_manager: ArmyManager
+var _selection: SelectionController
+var _camera: Camera2D
+var _camera_controller: CameraController
+var _debug_panel: PanelContainer
+var _catalog: UnitCatalog = UnitCatalog.new()
+
+var _status_label: Label
+var _selection_label: Label
+var _ai_button: Button
+var _mode_buttons: Dictionary[SelectionController.TouchMode, Button] = {}
+var _additive_button: Button
+var _right_panel: PanelContainer
+var _cam_panel: PanelContainer
+var _minimap: MinimapWidget
+
+
+func setup(
+	p_session: GameSession,
+	p_world_manager: WorldManager,
+	p_army_manager: ArmyManager,
+	p_selection: SelectionController,
+	p_camera: Camera2D = null,
+	p_camera_controller: CameraController = null,
+	p_debug_panel: PanelContainer = null
+) -> void:
+	_session = p_session
+	_world_manager = p_world_manager
+	_army_manager = p_army_manager
+	_selection = p_selection
+	_camera = p_camera
+	_camera_controller = p_camera_controller
+	_debug_panel = p_debug_panel
+	_build_ui()
+	if _selection != null and not _selection.touch_mode_changed.is_connected(_on_touch_mode_changed):
+		_selection.touch_mode_changed.connect(_on_touch_mode_changed)
+	_refresh_mode_buttons()
+
+
+func set_mobile_controls_visible(show_controls: bool) -> void:
+	if _right_panel != null:
+		_right_panel.visible = show_controls
+	if _cam_panel != null:
+		_cam_panel.visible = show_controls
+
+
+func set_ai_button_state(enabled: bool) -> void:
+	if _ai_button != null:
+		_ai_button.text = "AI: ON" if enabled else "AI: OFF"
+
+
+func _build_ui() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	# Top-left Minimap
+	_minimap = MinimapWidget.new()
+	_minimap.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_minimap.offset_left = 12.0
+	_minimap.offset_top = 12.0
+	_minimap.offset_right = 252.0
+	_minimap.offset_bottom = 147.0
+	add_child(_minimap)
+	_minimap.setup(_world_manager, _army_manager, _camera, _camera_controller)
+
+	# Top-right status bar
+	var top_panel: PanelContainer = PanelContainer.new()
+	top_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	top_panel.offset_left = -920.0
+	top_panel.offset_top = 12.0
+	top_panel.offset_right = -12.0
+	top_panel.offset_bottom = 74.0
+	add_child(top_panel)
+
+	var top_hbox: HBoxContainer = HBoxContainer.new()
+	top_hbox.add_theme_constant_override("separation", 10)
+	top_panel.add_child(top_hbox)
+
+	_status_label = Label.new()
+	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status_label.add_theme_font_size_override("font_size", 16)
+	top_hbox.add_child(_status_label)
+
+	_ai_button = _make_button("AI: ON", Vector2(84.0, 44.0), _on_ai_pressed)
+	top_hbox.add_child(_ai_button)
+
+	top_hbox.add_child(_make_button("Menu", Vector2(84.0, 44.0), func() -> void:
+		pause_requested.emit()
+	))
+
+	if _debug_panel != null:
+		top_hbox.add_child(_make_button("Debug", Vector2(78.0, 44.0), func() -> void:
+			_debug_panel.visible = not _debug_panel.visible
+		))
+
+	# Mobile Right-side Touch Action Bar
+	_right_panel = PanelContainer.new()
+	_right_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	_right_panel.offset_left = -148.0
+	_right_panel.offset_top = -210.0
+	_right_panel.offset_right = -12.0
+	_right_panel.offset_bottom = 170.0
+	add_child(_right_panel)
+
+	var right_vbox: VBoxContainer = VBoxContainer.new()
+	right_vbox.add_theme_constant_override("separation", 8)
+	_right_panel.add_child(right_vbox)
+
+	var btn_select: Button = _make_button("Chon", Vector2(120.0, 46.0), func() -> void:
+		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.SELECT)
+	)
+	var btn_move: Button = _make_button("Di chuyen", Vector2(120.0, 46.0), func() -> void:
+		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.MOVE)
+	)
+	var btn_attack: Button = _make_button("Tan cong", Vector2(120.0, 46.0), func() -> void:
+		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.ATTACK)
+	)
+	_mode_buttons[SelectionController.TouchMode.SELECT] = btn_select
+	_mode_buttons[SelectionController.TouchMode.MOVE] = btn_move
+	_mode_buttons[SelectionController.TouchMode.ATTACK] = btn_attack
+	right_vbox.add_child(btn_select)
+	right_vbox.add_child(btn_move)
+	right_vbox.add_child(btn_attack)
+
+	_additive_button = _make_button("Chon them: OFF", Vector2(120.0, 42.0), _on_additive_pressed)
+	right_vbox.add_child(_additive_button)
+
+	right_vbox.add_child(_make_button("Chon tat ca", Vector2(120.0, 44.0), func() -> void:
+		if _selection != null: _selection.select_all_controlled()
+	))
+
+	var zoom_row: HBoxContainer = HBoxContainer.new()
+	zoom_row.add_theme_constant_override("separation", 6)
+	right_vbox.add_child(zoom_row)
+	zoom_row.add_child(_make_button("Zoom +", Vector2(57.0, 44.0), func() -> void:
+		if _camera_controller != null: _camera_controller.zoom_by(0.15)
+	))
+	zoom_row.add_child(_make_button("Zoom -", Vector2(57.0, 44.0), func() -> void:
+		if _camera_controller != null: _camera_controller.zoom_by(-0.15)
+	))
+
+	# Mobile Left-side Camera D-Pad
+	_cam_panel = PanelContainer.new()
+	_cam_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_cam_panel.offset_left = 12.0
+	_cam_panel.offset_top = -258.0
+	_cam_panel.offset_right = 186.0
+	_cam_panel.offset_bottom = -96.0
+	add_child(_cam_panel)
+
+	var cam_grid: GridContainer = GridContainer.new()
+	cam_grid.columns = 3
+	cam_grid.add_theme_constant_override("h_separation", 4)
+	cam_grid.add_theme_constant_override("v_separation", 4)
+	_cam_panel.add_child(cam_grid)
+
+	cam_grid.add_child(Control.new())
+	cam_grid.add_child(_make_pan_button("^", Vector2.UP))
+	cam_grid.add_child(Control.new())
+	cam_grid.add_child(_make_pan_button("<", Vector2.LEFT))
+	cam_grid.add_child(_make_button("Home", Vector2(50.0, 46.0), func() -> void:
+		if _camera_controller != null and _selection != null:
+			var home_pos: Vector2 = Vector2(560.0, 1080.0) if _selection.controlled_team == GameTypes.TeamID.TEAM_A else Vector2(3280.0, 1080.0)
+			_camera_controller.focus_on(home_pos)
+	))
+	cam_grid.add_child(_make_pan_button(">", Vector2.RIGHT))
+	cam_grid.add_child(Control.new())
+	cam_grid.add_child(_make_pan_button("v", Vector2.DOWN))
+	cam_grid.add_child(Control.new())
+
+	# Bottom command & recruitment bar
+	var bottom_panel: PanelContainer = PanelContainer.new()
+	bottom_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bottom_panel.offset_left = 12.0
+	bottom_panel.offset_top = -84.0
+	bottom_panel.offset_right = -12.0
+	bottom_panel.offset_bottom = -12.0
+	add_child(bottom_panel)
+
+	var bottom_hbox: HBoxContainer = HBoxContainer.new()
+	bottom_hbox.add_theme_constant_override("separation", 8)
+	bottom_panel.add_child(bottom_hbox)
+
+	_selection_label = Label.new()
+	_selection_label.custom_minimum_size = Vector2(240.0, 0.0)
+	_selection_label.add_theme_font_size_override("font_size", 14)
+	_selection_label.text = "Chua chon don vi"
+	bottom_hbox.add_child(_selection_label)
+
+	for pair: Array in [
+		["Hold", GameTypes.CommandType.HOLD],
+		["Retreat", GameTypes.CommandType.RETREAT],
+		["Stop [X]", GameTypes.CommandType.STOP],
+	]:
+		var cmd_type: GameTypes.CommandType = pair[1]
+		bottom_hbox.add_child(_make_button(pair[0], Vector2(86.0, 50.0), func() -> void:
+			if _selection != null:
+				var home_x: float = 260.0 if _selection.controlled_team == GameTypes.TeamID.TEAM_A else 3580.0
+				var target: Vector2 = Vector2(home_x, 1080.0) if cmd_type == GameTypes.CommandType.RETREAT else Vector2.ZERO
+				_selection.issue_order_to_selection(cmd_type, target)
+		))
+
+	bottom_hbox.add_child(VSeparator.new())
+
+	for utype: GameTypes.UnitType in [
+		GameTypes.UnitType.INFANTRY,
+		GameTypes.UnitType.CAVALRY,
+		GameTypes.UnitType.ELEPHANT,
+		GameTypes.UnitType.ARCHER,
+		GameTypes.UnitType.SUPPLY,
+	]:
+		var def: UnitDefinition = _catalog.get_definition(utype)
+		var label_txt: String = "+ %s (%dF/%dM)" % [def.display_name, def.recruitment_food, def.recruitment_materiel] if def != null else "+ Unit"
+		bottom_hbox.add_child(_make_button(label_txt, Vector2(138.0, 50.0), func() -> void:
+			recruit_requested.emit(utype)
+		))
+
+
+func _make_button(text_str: String, min_size: Vector2, callback: Callable) -> Button:
+	var btn: Button = Button.new()
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.custom_minimum_size = min_size
+	btn.text = text_str
+	btn.pressed.connect(callback)
+	return btn
+
+
+func _make_pan_button(text_str: String, pan_dir: Vector2) -> Button:
+	var btn: Button = Button.new()
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.custom_minimum_size = Vector2(50.0, 46.0)
+	btn.text = text_str
+	btn.button_down.connect(func() -> void:
+		if _camera_controller != null: _camera_controller.set_virtual_pan(pan_dir)
+	)
+	btn.button_up.connect(func() -> void:
+		if _camera_controller != null: _camera_controller.set_virtual_pan(Vector2.ZERO)
+	)
+	return btn
+
+
+func _process(_delta: float) -> void:
+	if _status_label == null or _world_manager == null or _army_manager == null:
+		return
+	var clock: MatchClock = _world_manager.get_clock()
+	var day: int = clock.day_index if clock != null else 0
+	var pct: int = int(roundf(clock.get_day_progress() * 100.0)) if clock != null else 0
+
+	var p_team: GameTypes.TeamID = _selection.controlled_team if _selection != null else GameTypes.TeamID.TEAM_A
+	var caps: Array[BuildingView] = _world_manager.query_buildings(p_team, GameTypes.BuildingType.CAPITAL)
+	var food: int = _world_manager.get_stock(caps[0].storage_id, GameTypes.ResourceType.FOOD) if not caps.is_empty() else 0
+	var mat: int = _world_manager.get_stock(caps[0].storage_id, GameTypes.ResourceType.MATERIEL) if not caps.is_empty() else 0
+
+	var pop_a: int = _army_manager.get_living_population(GameTypes.TeamID.TEAM_A)
+	var pop_b: int = _army_manager.get_living_population(GameTypes.TeamID.TEAM_B)
+	var camps_a: int = _world_manager.query_buildings(GameTypes.TeamID.TEAM_A, GameTypes.BuildingType.CAMP).size()
+	var camps_b: int = _world_manager.query_buildings(GameTypes.TeamID.TEAM_B, GameTypes.BuildingType.CAMP).size()
+
+	_status_label.text = "Ngay %d (%d%%) | Luong: %d | Nhu: %d | Quan A:%d B:%d | Trai A:%d B:%d" % [
+		day, pct, food, mat, pop_a, pop_b, camps_a, camps_b
+	]
+
+	if _selection != null and _selection_label != null:
+		var sel_ids: PackedInt64Array = _selection.get_selected_ids()
+		if sel_ids.is_empty():
+			_selection_label.text = "Chua chon don vi"
+		elif sel_ids.size() == 1:
+			var u: UnitEntity = _army_manager.get_unit_entity(sel_ids[0])
+			if u != null and u.definition != null:
+				var k_tag: String = " [VUA]" if u.is_king else ""
+				_selection_label.text = "%s%s | HP %.0f/%.0f | ATK %.0f" % [
+					u.definition.display_name, k_tag, u.health, u.max_health, u.definition.attack
+				]
+		else:
+			_selection_label.text = "Da chon: %d don vi" % sel_ids.size()
+
+
+func _on_touch_mode_changed(_mode: SelectionController.TouchMode) -> void:
+	_refresh_mode_buttons()
+
+
+func _refresh_mode_buttons() -> void:
+	if _selection == null:
+		return
+	for mode: SelectionController.TouchMode in _mode_buttons.keys():
+		var btn: Button = _mode_buttons[mode]
+		btn.modulate = Color(0.55, 1.0, 0.65) if _selection.touch_mode == mode else Color.WHITE
+
+
+func _on_additive_pressed() -> void:
+	if _selection == null:
+		return
+	var next_val: bool = not _selection.additive_mode
+	_selection.set_additive_mode(next_val)
+	_additive_button.text = "Chon them: ON" if next_val else "Chon them: OFF"
+	_additive_button.modulate = Color(0.55, 1.0, 0.65) if next_val else Color.WHITE
+
+
+func _on_ai_pressed() -> void:
+	var next_on: bool = _ai_button.text != "AI: ON"
+	_ai_button.text = "AI: ON" if next_on else "AI: OFF"
+	ai_toggled.emit(next_on)

@@ -1,7 +1,11 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/bootstrap/foundation.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/gameplay/match_root.gd" id="2"]
 
 [node name="IntegrationSandbox" instance=ExtResource("1")]
-sandbox_title = "Integration | Shared foundation sandbox"
-sandbox_description = "Future composition root for both modules and cross-module scenarios.\nPhase 0 contains lifecycle and configuration only."
+sandbox_title = "Integration | Full Match Sandbox"
+sandbox_description = "Full integration of Phase 1A + Phase 1B + Logistics + HUD + AI."
+
+[node name="MatchRoot" type="Node" parent="SystemsRoot" index="0"]
+script = ExtResource("2")

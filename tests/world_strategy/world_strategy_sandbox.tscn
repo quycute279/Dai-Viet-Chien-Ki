@@ -1,7 +1,11 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/bootstrap/foundation.tscn" id="1"]
+[ext_resource type="Script" path="res://tests/world_strategy/world_strategy_sandbox.gd" id="2"]
 
 [node name="WorldStrategySandbox" instance=ExtResource("1")]
 sandbox_title = "Developer B | World & Strategy sandbox"
-sandbox_description = "Add B-owned gameplay under WorldRoot and SystemsRoot in this scene.\nDepends only on shared Phase 0 foundation; no Army & Combat implementation required."
+sandbox_description = "WASD: Pan camera | Mouse wheel: Zoom | Displays 3-lane map, 2 Capitals, 12 Camps, storage & clock."
+
+[node name="SandboxController" type="Node" parent="SystemsRoot" index="0"]
+script = ExtResource("2")
