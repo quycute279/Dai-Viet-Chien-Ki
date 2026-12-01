@@ -173,18 +173,18 @@ func _build_ui() -> void:
 	right_vbox.add_theme_constant_override("separation", 6)
 	_right_panel.add_child(right_vbox)
 
-	var btn_smart: Button = _make_button("Lia bản đồ", Vector2(152.0, 40.0), func() -> void:
+	var btn_smart: Button = _make_button("Lia bản đồ", Vector2(158.0, 40.0), func() -> void:
 		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.SMART)
 	)
-	var btn_lasso: Button = _make_button("Khoanh chọn", Vector2(152.0, 42.0), func() -> void:
+	var btn_lasso: Button = _make_button("Khoanh chọn", Vector2(158.0, 42.0), func() -> void:
 		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.LASSO)
-	)
-	var btn_move: Button = _make_button("Hành quân", Vector2(152.0, 40.0), func() -> void:
+	, "res://assets/runtime/icons/icon_cmd_lasso_v001.png")
+	var btn_move: Button = _make_button("Hành quân", Vector2(158.0, 40.0), func() -> void:
 		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.MOVE)
-	)
-	var btn_attack: Button = _make_button("Tấn công", Vector2(152.0, 40.0), func() -> void:
+	, "res://assets/runtime/icons/icon_cmd_move_v001.png")
+	var btn_attack: Button = _make_button("Tấn công", Vector2(158.0, 40.0), func() -> void:
 		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.ATTACK)
-	)
+	, "res://assets/runtime/icons/icon_cmd_attack_v001.png")
 	_mode_buttons[SelectionController.TouchMode.SMART] = btn_smart
 	_mode_buttons[SelectionController.TouchMode.LASSO] = btn_lasso
 	_mode_buttons[SelectionController.TouchMode.MOVE] = btn_move
@@ -285,12 +285,19 @@ func _make_icon(tex_path: String, px: float) -> TextureRect:
 	return tr
 
 
-func _make_button(text_str: String, min_size: Vector2, callback: Callable) -> Button:
+func _make_button(text_str: String, min_size: Vector2, callback: Callable, icon_path: String = "") -> Button:
 	var btn: Button = Button.new()
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.custom_minimum_size = min_size
 	btn.add_theme_font_size_override("font_size", 14)
 	btn.text = text_str
+	if not icon_path.is_empty():
+		var tex: Texture2D = load(icon_path) as Texture2D
+		if tex != null:
+			btn.icon = tex
+			btn.expand_icon = true
+			btn.add_theme_constant_override("icon_max_width", 20)
+			btn.add_theme_constant_override("h_separation", 6)
 	UiThemeBuilder.apply_hud_button(btn, false)
 	btn.pressed.connect(callback)
 	return btn
