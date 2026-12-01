@@ -32,6 +32,10 @@ var _enemy_unit_textures: Dictionary[GameTypes.UnitType, Texture2D] = {
 	GameTypes.UnitType.CAVALRY: load("res://assets/runtime/units/unit_mongol_cavalry_v001.png") as Texture2D,
 }
 var _tex_mongol_king: Texture2D = load("res://assets/runtime/units/unit_mongol_king_v001.png") as Texture2D
+var _enemy_walk_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
+	GameTypes.UnitType.INFANTRY: load("res://assets/runtime/units/sheet_mongol_infantry_walk_v001.png") as Texture2D,
+	GameTypes.UnitType.ARCHER: load("res://assets/runtime/units/sheet_mongol_archer_walk_v001.png") as Texture2D,
+}
 var _walk_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
 	GameTypes.UnitType.INFANTRY: load("res://assets/runtime/units/sheet_tran_infantry_walk_v001.png") as Texture2D,
 	GameTypes.UnitType.ARCHER: load("res://assets/runtime/units/sheet_tran_archer_walk_v001.png") as Texture2D,
@@ -117,7 +121,12 @@ func _process(delta: float) -> void:
 
 	var moved: bool = position.distance_squared_to(_last_pos) > 0.25 or order_state == OrderState.MOVE or order_state == OrderState.RETREAT
 	_last_pos = position
-	var has_walk: bool = definition != null and ((is_king and _sheet_king_walk != null) or (not is_king and _walk_sheets.has(definition.unit_type) and _walk_sheets[definition.unit_type] != null))
+	var has_walk: bool = false
+	if definition != null:
+		if team == GameTypes.TeamID.TEAM_B and ((is_king and _tex_mongol_king != null) or (not is_king and _enemy_unit_textures.has(definition.unit_type))):
+			has_walk = not is_king and _enemy_walk_sheets.has(definition.unit_type) and _enemy_walk_sheets[definition.unit_type] != null
+		else:
+			has_walk = (is_king and _sheet_king_walk != null) or (not is_king and _walk_sheets.has(definition.unit_type) and _walk_sheets[definition.unit_type] != null)
 	if moved and has_walk:
 		_is_moving = true
 		_anim_time += delta
@@ -203,7 +212,7 @@ func _draw() -> void:
 		var flip: bool = facing.x < -0.05
 		var top_y: float = -sprite_size + 5.0
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
-		var walk_sheet: Texture2D = null if use_mongol else (_sheet_king_walk if is_king else _walk_sheets.get(definition.unit_type, null))
+		var walk_sheet: Texture2D = (null if is_king else _enemy_walk_sheets.get(definition.unit_type, null)) if use_mongol else (_sheet_king_walk if is_king else _walk_sheets.get(definition.unit_type, null))
 		var attack_sheet: Texture2D = null if use_mongol else (_sheet_king_attack if is_king else _attack_sheets.get(definition.unit_type, null))
 		if _attack_anim_timer > 0.0 and attack_sheet != null:
 			var atk_cell: float = 192.0 if (not is_king and definition.unit_type == GameTypes.UnitType.ELEPHANT) else 128.0
