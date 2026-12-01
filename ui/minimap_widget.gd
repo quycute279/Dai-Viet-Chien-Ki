@@ -24,6 +24,29 @@ func setup(
 	_fog_of_war = p_fog_of_war
 	custom_minimum_size = Vector2(240.0, 135.0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_attach_frame()
+
+
+func _attach_frame() -> void:
+	if get_node_or_null("MinimapFrame") != null:
+		return
+	var frame_tex: Texture2D = load("res://assets/runtime/ui/ui_minimap_frame_v001.png") as Texture2D
+	if frame_tex == null:
+		return
+	var frame: NinePatchRect = NinePatchRect.new()
+	frame.name = "MinimapFrame"
+	frame.texture = frame_tex
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	frame.offset_left = -22.0
+	frame.offset_top = -20.0
+	frame.offset_right = 22.0
+	frame.offset_bottom = 20.0
+	frame.patch_margin_left = 34
+	frame.patch_margin_top = 34
+	frame.patch_margin_right = 34
+	frame.patch_margin_bottom = 34
+	add_child(frame)
 
 
 func _process(_delta: float) -> void:

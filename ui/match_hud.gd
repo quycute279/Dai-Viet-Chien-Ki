@@ -18,6 +18,8 @@ var _fog_of_war: FogOfWar
 var _catalog: UnitCatalog = UnitCatalog.new()
 
 var _status_label: Label
+var _food_label: Label
+var _mat_label: Label
 var _selection_label: Label
 var _ai_button: Button
 var _fog_button: Button
@@ -94,13 +96,13 @@ func _build_ui() -> void:
 	var st: float = safe["top"]
 	var sb: float = safe["bottom"]
 
-	# Top-left Minimap
+	# Top-left Minimap (leave room for 22px wooden/gold outer frame)
 	_minimap = MinimapWidget.new()
 	_minimap.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_minimap.offset_left = 12.0 + sl
-	_minimap.offset_top = 12.0 + st
-	_minimap.offset_right = 252.0 + sl
-	_minimap.offset_bottom = 147.0 + st
+	_minimap.offset_left = 32.0 + sl
+	_minimap.offset_top = 30.0 + st
+	_minimap.offset_right = 272.0 + sl
+	_minimap.offset_bottom = 165.0 + st
 	add_child(_minimap)
 	_minimap.setup(_world_manager, _army_manager, _camera, _camera_controller, _fog_of_war)
 
@@ -108,7 +110,7 @@ func _build_ui() -> void:
 	var top_panel: PanelContainer = PanelContainer.new()
 	UiThemeBuilder.apply_hud_panel(top_panel)
 	top_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	top_panel.offset_left = -980.0 - sr
+	top_panel.offset_left = -1020.0 - sr
 	top_panel.offset_top = 12.0 + st
 	top_panel.offset_right = -12.0 - sr
 	top_panel.offset_bottom = 72.0 + st
@@ -117,6 +119,24 @@ func _build_ui() -> void:
 	var top_hbox: HBoxContainer = HBoxContainer.new()
 	top_hbox.add_theme_constant_override("separation", 8)
 	top_panel.add_child(top_hbox)
+
+	var food_icon: TextureRect = _make_icon("res://assets/runtime/icons/icon_resource_food_v001.png", 26.0)
+	top_hbox.add_child(food_icon)
+	_food_label = Label.new()
+	_food_label.add_theme_font_size_override("font_size", 15)
+	_food_label.add_theme_color_override("font_color", UiThemeBuilder.OCHRE)
+	_food_label.text = "0"
+	top_hbox.add_child(_food_label)
+
+	var mat_icon: TextureRect = _make_icon("res://assets/runtime/icons/icon_resource_materiel_v001.png", 26.0)
+	top_hbox.add_child(mat_icon)
+	_mat_label = Label.new()
+	_mat_label.add_theme_font_size_override("font_size", 15)
+	_mat_label.add_theme_color_override("font_color", UiThemeBuilder.IVORY)
+	_mat_label.text = "0"
+	top_hbox.add_child(_mat_label)
+
+	top_hbox.add_child(VSeparator.new())
 
 	_status_label = Label.new()
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -256,6 +276,15 @@ func _build_ui() -> void:
 		))
 
 
+func _make_icon(tex_path: String, px: float) -> TextureRect:
+	var tr: TextureRect = TextureRect.new()
+	tr.custom_minimum_size = Vector2(px, px)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.texture = load(tex_path) as Texture2D
+	return tr
+
+
 func _make_button(text_str: String, min_size: Vector2, callback: Callable) -> Button:
 	var btn: Button = Button.new()
 	btn.focus_mode = Control.FOCUS_NONE
@@ -284,8 +313,12 @@ func _process(_delta: float) -> void:
 	var camps_a: int = _world_manager.query_buildings(GameTypes.TeamID.TEAM_A, GameTypes.BuildingType.CAMP).size()
 	var camps_b: int = _world_manager.query_buildings(GameTypes.TeamID.TEAM_B, GameTypes.BuildingType.CAMP).size()
 
-	_status_label.text = "Ngày %d (%d%%) | Lương: %d | Nhu: %d | Quân A:%d B:%d | Trại A:%d B:%d" % [
-		day, pct, food, mat, pop_a, pop_b, camps_a, camps_b
+	if _food_label != null:
+		_food_label.text = str(food)
+	if _mat_label != null:
+		_mat_label.text = str(mat)
+	_status_label.text = "Ngày %d (%d%%) | Quân A:%d B:%d | Trại A:%d B:%d" % [
+		day, pct, pop_a, pop_b, camps_a, camps_b
 	]
 
 	if _selection != null and _selection_label != null:
