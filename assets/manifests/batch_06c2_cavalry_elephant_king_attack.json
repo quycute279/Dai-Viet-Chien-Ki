@@ -1,0 +1,39 @@
+{
+  "batch": "batch_06c2_cavalry_elephant_king_attack",
+  "status": "approved",
+  "historical_status": "inferred",
+  "period": "13th century",
+  "faction": "dai_viet",
+  "assets": [
+    {
+      "id": "sheet_tran_cavalry_attack_v001",
+      "runtime_paths": ["res://assets/runtime/units/sheet_tran_cavalry_attack_v001.png"],
+      "sheet_size_px": [512, 128],
+      "grid": [4, 1],
+      "frame_size_px": [128, 128],
+      "frame_count": 4,
+      "fps": 10,
+      "pivot": "bottom_center_feet"
+    },
+    {
+      "id": "sheet_tran_elephant_attack_v001",
+      "runtime_paths": ["res://assets/runtime/units/sheet_tran_elephant_attack_v001.png"],
+      "sheet_size_px": [768, 192],
+      "grid": [4, 1],
+      "frame_size_px": [192, 192],
+      "frame_count": 4,
+      "fps": 10,
+      "pivot": "bottom_center_feet"
+    },
+    {
+      "id": "sheet_tran_king_attack_v001",
+      "runtime_paths": ["res://assets/runtime/units/sheet_tran_king_attack_v001.png"],
+      "sheet_size_px": [512, 128],
+      "grid": [4, 1],
+      "frame_size_px": [128, 128],
+      "frame_count": 4,
+      "fps": 10,
+      "pivot": "bottom_center_feet"
+    }
+  ]
+}

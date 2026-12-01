@@ -37,7 +37,10 @@ var _sheet_king_walk: Texture2D = load("res://assets/runtime/units/sheet_tran_ki
 var _attack_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
 	GameTypes.UnitType.INFANTRY: load("res://assets/runtime/units/sheet_tran_infantry_attack_v001.png") as Texture2D,
 	GameTypes.UnitType.ARCHER: load("res://assets/runtime/units/sheet_tran_archer_attack_v001.png") as Texture2D,
+	GameTypes.UnitType.CAVALRY: load("res://assets/runtime/units/sheet_tran_cavalry_attack_v001.png") as Texture2D,
+	GameTypes.UnitType.ELEPHANT: load("res://assets/runtime/units/sheet_tran_elephant_attack_v001.png") as Texture2D,
 }
+var _sheet_king_attack: Texture2D = load("res://assets/runtime/units/sheet_tran_king_attack_v001.png") as Texture2D
 var _anim_time: float = 0.0
 var _attack_anim_timer: float = 0.0
 var _prev_attack_cooldown: float = 0.0
@@ -97,7 +100,7 @@ func setup(
 func _process(delta: float) -> void:
 	if not alive:
 		return
-	var attack_sheet: Texture2D = null if (definition == null or is_king) else _attack_sheets.get(definition.unit_type, null)
+	var attack_sheet: Texture2D = _sheet_king_attack if is_king else (null if definition == null else _attack_sheets.get(definition.unit_type, null))
 	if attack_cooldown > _prev_attack_cooldown + 0.05 and attack_sheet != null:
 		_attack_anim_timer = 0.40
 	_prev_attack_cooldown = attack_cooldown
@@ -194,9 +197,9 @@ func _draw() -> void:
 		var top_y: float = -sprite_size + 5.0
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
 		var walk_sheet: Texture2D = _sheet_king_walk if is_king else _walk_sheets.get(definition.unit_type, null)
-		var attack_sheet: Texture2D = null if is_king else _attack_sheets.get(definition.unit_type, null)
+		var attack_sheet: Texture2D = _sheet_king_attack if is_king else _attack_sheets.get(definition.unit_type, null)
 		if _attack_anim_timer > 0.0 and attack_sheet != null:
-			var atk_cell: float = 128.0
+			var atk_cell: float = 192.0 if (not is_king and definition.unit_type == GameTypes.UnitType.ELEPHANT) else 128.0
 			var atk_idx: int = clampi(int(floorf((0.40 - _attack_anim_timer) * 10.0)), 0, 3)
 			draw_texture_rect_region(
 				attack_sheet,
