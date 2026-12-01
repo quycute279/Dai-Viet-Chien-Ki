@@ -24,7 +24,6 @@ var _fog_button: Button
 var _mode_buttons: Dictionary[SelectionController.TouchMode, Button] = {}
 var _additive_button: Button
 var _right_panel: PanelContainer
-var _cam_panel: PanelContainer
 var _minimap: MinimapWidget
 
 
@@ -55,8 +54,6 @@ func setup(
 func set_mobile_controls_visible(show_controls: bool) -> void:
 	if _right_panel != null:
 		_right_panel.visible = show_controls
-	if _cam_panel != null:
-		_cam_panel.visible = show_controls
 
 
 func set_ai_button_state(enabled: bool) -> void:
@@ -139,92 +136,64 @@ func _build_ui() -> void:
 			_debug_panel.visible = not _debug_panel.visible
 		))
 
-	# Mobile Right-side Touch Action Bar
+	# Mobile Right-side Touch Action Bar (No D-Pad needed: 1-finger drag pans map!)
 	_right_panel = PanelContainer.new()
 	_right_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	_right_panel.offset_left = -152.0 - sr
-	_right_panel.offset_top = -250.0
+	_right_panel.offset_left = -156.0 - sr
+	_right_panel.offset_top = -220.0
 	_right_panel.offset_right = -12.0 - sr
-	_right_panel.offset_bottom = 195.0
+	_right_panel.offset_bottom = 185.0
 	add_child(_right_panel)
 
 	var right_vbox: VBoxContainer = VBoxContainer.new()
-	right_vbox.add_theme_constant_override("separation", 6)
+	right_vbox.add_theme_constant_override("separation", 7)
 	_right_panel.add_child(right_vbox)
 
-	var btn_smart: Button = _make_button("Tu dong", Vector2(124.0, 44.0), func() -> void:
+	var btn_smart: Button = _make_button("Lia map", Vector2(128.0, 44.0), func() -> void:
 		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.SMART)
 	)
-	var btn_select: Button = _make_button("Chi chon", Vector2(124.0, 42.0), func() -> void:
-		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.SELECT)
+	var btn_lasso: Button = _make_button("Khoanh chon", Vector2(128.0, 48.0), func() -> void:
+		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.LASSO)
 	)
-	var btn_move: Button = _make_button("Di chuyen", Vector2(124.0, 42.0), func() -> void:
+	var btn_move: Button = _make_button("Di chuyen", Vector2(128.0, 42.0), func() -> void:
 		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.MOVE)
 	)
-	var btn_attack: Button = _make_button("Tan cong", Vector2(124.0, 42.0), func() -> void:
+	var btn_attack: Button = _make_button("Tan cong", Vector2(128.0, 42.0), func() -> void:
 		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.ATTACK)
 	)
 	_mode_buttons[SelectionController.TouchMode.SMART] = btn_smart
-	_mode_buttons[SelectionController.TouchMode.SELECT] = btn_select
+	_mode_buttons[SelectionController.TouchMode.LASSO] = btn_lasso
 	_mode_buttons[SelectionController.TouchMode.MOVE] = btn_move
 	_mode_buttons[SelectionController.TouchMode.ATTACK] = btn_attack
 	right_vbox.add_child(btn_smart)
-	right_vbox.add_child(btn_select)
+	right_vbox.add_child(btn_lasso)
 	right_vbox.add_child(btn_move)
 	right_vbox.add_child(btn_attack)
 
-	_additive_button = _make_button("Chon them: OFF", Vector2(124.0, 40.0), _on_additive_pressed)
+	_additive_button = _make_button("Chon them: OFF", Vector2(128.0, 40.0), _on_additive_pressed)
 	right_vbox.add_child(_additive_button)
 
-	right_vbox.add_child(_make_button("Chon cum", Vector2(124.0, 42.0), func() -> void:
-		if _selection != null and _camera != null:
-			_selection.select_cluster_near(_camera.position, 320.0)
-	))
-	right_vbox.add_child(_make_button("Chon tat ca", Vector2(124.0, 42.0), func() -> void:
+	right_vbox.add_child(_make_button("Chon tat ca", Vector2(128.0, 42.0), func() -> void:
 		if _selection != null: _selection.select_all_controlled()
 	))
-	right_vbox.add_child(_make_button("Bo chon", Vector2(124.0, 40.0), func() -> void:
+	right_vbox.add_child(_make_button("Bo chon", Vector2(128.0, 40.0), func() -> void:
 		if _selection != null: _selection.clear_selection()
 	))
 
-	var zoom_row: HBoxContainer = HBoxContainer.new()
-	zoom_row.add_theme_constant_override("separation", 6)
-	right_vbox.add_child(zoom_row)
-	zoom_row.add_child(_make_button("Zoom +", Vector2(59.0, 42.0), func() -> void:
-		if _camera_controller != null: _camera_controller.zoom_by(0.15)
-	))
-	zoom_row.add_child(_make_button("Zoom -", Vector2(59.0, 42.0), func() -> void:
-		if _camera_controller != null: _camera_controller.zoom_by(-0.15)
-	))
-
-	# Mobile Left-side Camera D-Pad
-	_cam_panel = PanelContainer.new()
-	_cam_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_cam_panel.offset_left = 12.0 + sl
-	_cam_panel.offset_top = -258.0 - sb
-	_cam_panel.offset_right = 186.0 + sl
-	_cam_panel.offset_bottom = -96.0 - sb
-	add_child(_cam_panel)
-
-	var cam_grid: GridContainer = GridContainer.new()
-	cam_grid.columns = 3
-	cam_grid.add_theme_constant_override("h_separation", 4)
-	cam_grid.add_theme_constant_override("v_separation", 4)
-	_cam_panel.add_child(cam_grid)
-
-	cam_grid.add_child(Control.new())
-	cam_grid.add_child(_make_pan_button("^", Vector2.UP))
-	cam_grid.add_child(Control.new())
-	cam_grid.add_child(_make_pan_button("<", Vector2.LEFT))
-	cam_grid.add_child(_make_button("Home", Vector2(50.0, 46.0), func() -> void:
+	var nav_row: HBoxContainer = HBoxContainer.new()
+	nav_row.add_theme_constant_override("separation", 6)
+	right_vbox.add_child(nav_row)
+	nav_row.add_child(_make_button("Home", Vector2(40.0, 42.0), func() -> void:
 		if _camera_controller != null and _selection != null:
 			var home_pos: Vector2 = Vector2(560.0, 1080.0) if _selection.controlled_team == GameTypes.TeamID.TEAM_A else Vector2(3280.0, 1080.0)
 			_camera_controller.focus_on(home_pos)
 	))
-	cam_grid.add_child(_make_pan_button(">", Vector2.RIGHT))
-	cam_grid.add_child(Control.new())
-	cam_grid.add_child(_make_pan_button("v", Vector2.DOWN))
-	cam_grid.add_child(Control.new())
+	nav_row.add_child(_make_button("+", Vector2(38.0, 42.0), func() -> void:
+		if _camera_controller != null: _camera_controller.zoom_by(0.15)
+	))
+	nav_row.add_child(_make_button("-", Vector2(38.0, 42.0), func() -> void:
+		if _camera_controller != null: _camera_controller.zoom_by(-0.15)
+	))
 
 	# Bottom command & recruitment bar
 	var bottom_panel: PanelContainer = PanelContainer.new()
@@ -280,20 +249,6 @@ func _make_button(text_str: String, min_size: Vector2, callback: Callable) -> Bu
 	btn.custom_minimum_size = min_size
 	btn.text = text_str
 	btn.pressed.connect(callback)
-	return btn
-
-
-func _make_pan_button(text_str: String, pan_dir: Vector2) -> Button:
-	var btn: Button = Button.new()
-	btn.focus_mode = Control.FOCUS_NONE
-	btn.custom_minimum_size = Vector2(50.0, 46.0)
-	btn.text = text_str
-	btn.button_down.connect(func() -> void:
-		if _camera_controller != null: _camera_controller.set_virtual_pan(pan_dir)
-	)
-	btn.button_up.connect(func() -> void:
-		if _camera_controller != null: _camera_controller.set_virtual_pan(Vector2.ZERO)
-	)
 	return btn
 
 

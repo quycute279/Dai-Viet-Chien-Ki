@@ -39,6 +39,13 @@ func focus_on(world_pos: Vector2) -> void:
 	_clamp_camera()
 
 
+func pan_by_screen_delta(screen_delta: Vector2) -> void:
+	if _camera == null:
+		return
+	_camera.position -= screen_delta / _camera.zoom.x
+	_clamp_camera()
+
+
 func _process(delta: float) -> void:
 	if _camera == null:
 		return

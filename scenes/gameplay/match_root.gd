@@ -85,7 +85,7 @@ func _ready() -> void:
 	_selection = SelectionController.new()
 	_selection.name = "SelectionController"
 	_army_root.add_child(_selection)
-	_selection.setup(_session, _army_manager)
+	_selection.setup(_session, _army_manager, _camera_controller)
 
 	_capture_system = CaptureSystem.new()
 	_capture_system.name = "CaptureSystem"
