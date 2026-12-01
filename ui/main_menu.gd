@@ -32,14 +32,14 @@ func _build_ui() -> void:
 	backdrop.color = Color(0.05, 0.08, 0.09, 0.94)
 	add_child(backdrop)
 
-	var key_tex: Texture2D = load("res://assets/branding/splash_art.jpg") as Texture2D
+	var key_tex: Texture2D = load("res://assets/branding/splash_screen.png") as Texture2D
 	if key_tex != null:
 		var art_bg: TextureRect = TextureRect.new()
 		art_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		art_bg.texture = key_tex
 		art_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		art_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		art_bg.modulate = Color(1.0, 1.0, 1.0, 0.20)
+		art_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art_bg.modulate = Color(1.0, 1.0, 1.0, 0.24)
 		add_child(art_bg)
 
 	var side_pad: int = 120 if (OS.get_name() == "iOS" or OS.get_name() == "Android") else 64
