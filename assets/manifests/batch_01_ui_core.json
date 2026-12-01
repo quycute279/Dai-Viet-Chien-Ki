@@ -1,0 +1,59 @@
+{
+  "batch": "batch_01_ui_core",
+  "status": "approved",
+  "historical_status": "inferred",
+  "period": "13th century",
+  "faction": "dai_viet",
+  "historical_sources": [
+    "Simplified lacquerware and mitered hardwood joinery palette (vermilion, ochre, indigo-charcoal) inspired by Tran-era architectural wood/lacquer craft; no unverified imperial dragon or Ming/Qing motifs."
+  ],
+  "uncertain_details": [
+    "Chamfered corner brass/ochre bracket geometry is a stylized functional RTS UI reconstruction."
+  ],
+  "visual_references": [
+    "brush_style_reference.webp",
+    "COLOR_PALETTE.json"
+  ],
+  "assets": [
+    {
+      "id": "ui_button_primary_v001",
+      "runtime_paths": [
+        "res://assets/runtime/ui/ui_button_primary_normal_v001.png",
+        "res://assets/runtime/ui/ui_button_primary_hover_v001.png",
+        "res://assets/runtime/ui/ui_button_primary_pressed_v001.png",
+        "res://assets/runtime/ui/ui_button_primary_disabled_v001.png",
+        "res://assets/runtime/ui/ui_button_hud_primary_normal_v001.png",
+        "res://assets/runtime/ui/ui_button_hud_primary_hover_v001.png",
+        "res://assets/runtime/ui/ui_button_hud_primary_pressed_v001.png",
+        "res://assets/runtime/ui/ui_button_hud_primary_disabled_v001.png"
+      ],
+      "nine_slice_margins_px": [18, 17, 18, 17],
+      "hud_nine_slice_margins_px": [12, 12, 12, 12]
+    },
+    {
+      "id": "ui_button_secondary_v001",
+      "runtime_paths": [
+        "res://assets/runtime/ui/ui_button_secondary_normal_v001.png",
+        "res://assets/runtime/ui/ui_button_secondary_hover_v001.png",
+        "res://assets/runtime/ui/ui_button_secondary_pressed_v001.png",
+        "res://assets/runtime/ui/ui_button_secondary_disabled_v001.png",
+        "res://assets/runtime/ui/ui_button_hud_secondary_normal_v001.png",
+        "res://assets/runtime/ui/ui_button_hud_secondary_hover_v001.png",
+        "res://assets/runtime/ui/ui_button_hud_secondary_pressed_v001.png",
+        "res://assets/runtime/ui/ui_button_hud_secondary_disabled_v001.png"
+      ],
+      "nine_slice_margins_px": [18, 17, 18, 17],
+      "hud_nine_slice_margins_px": [12, 12, 12, 12]
+    },
+    {
+      "id": "ui_panel_frame_v001",
+      "runtime_paths": [
+        "res://assets/runtime/ui/ui_panel_frame_normal_v001.png",
+        "res://assets/runtime/ui/ui_hud_panel_frame_v001.png"
+      ],
+      "nine_slice_margins_px": [26, 25, 26, 25],
+      "hud_nine_slice_margins_px": [15, 15, 15, 15]
+    }
+  ],
+  "reviewer": "user_approved_in_chat"
+}

@@ -61,8 +61,7 @@ func _ready() -> void:
 	add_child(_camera_controller)
 	_camera_controller.setup(_camera)
 	_camera_controller.pan_speed = 900.0 * _settings.camera_speed_mult
-	if _camera != null:
-		_camera.position = Vector2(720.0, 1080.0)
+	_camera_controller.focus_on(Vector2(720.0, 1080.0))
 
 	_world_manager = WorldManager.new()
 	_world_manager.name = "WorldManager"

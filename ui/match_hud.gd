@@ -45,6 +45,7 @@ func setup(
 	_camera_controller = p_camera_controller
 	_debug_panel = p_debug_panel
 	_fog_of_war = p_fog_of_war
+	theme = UiThemeBuilder.get_theme()
 	_build_ui()
 	if _selection != null and not _selection.touch_mode_changed.is_connected(_on_touch_mode_changed):
 		_selection.touch_mode_changed.connect(_on_touch_mode_changed)
@@ -58,7 +59,7 @@ func set_mobile_controls_visible(show_controls: bool) -> void:
 
 func set_ai_button_state(enabled: bool) -> void:
 	if _ai_button != null:
-		_ai_button.text = "AI: ON" if enabled else "AI: OFF"
+		_ai_button.text = "AI: BẬT" if enabled else "AI: TẮT"
 
 
 func _compute_safe_insets() -> Dictionary:
@@ -66,7 +67,8 @@ func _compute_safe_insets() -> Dictionary:
 	var right: float = 0.0
 	var top: float = 0.0
 	var bottom: float = 0.0
-	if DisplayServer.get_name() != "headless":
+	var is_mobile: bool = (OS.get_name() == "iOS" or OS.get_name() == "Android")
+	if is_mobile and DisplayServer.get_name() != "headless":
 		var win_size: Vector2i = DisplayServer.window_get_size()
 		var safe: Rect2i = DisplayServer.get_display_safe_area()
 		var vp_size: Vector2 = get_viewport_rect().size
@@ -77,7 +79,6 @@ func _compute_safe_insets() -> Dictionary:
 			top = maxf(0.0, float(safe.position.y) * sy)
 			right = maxf(0.0, float(win_size.x - safe.end.x) * sx)
 			bottom = maxf(0.0, float(win_size.y - safe.end.y) * sy)
-	if OS.get_name() == "iOS" or OS.get_name() == "Android":
 		left = maxf(left, 76.0)
 		right = maxf(right, 76.0)
 		bottom = maxf(bottom, 22.0)
@@ -105,60 +106,63 @@ func _build_ui() -> void:
 
 	# Top-right status bar
 	var top_panel: PanelContainer = PanelContainer.new()
+	UiThemeBuilder.apply_hud_panel(top_panel)
 	top_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	top_panel.offset_left = -920.0 - sr
+	top_panel.offset_left = -980.0 - sr
 	top_panel.offset_top = 12.0 + st
 	top_panel.offset_right = -12.0 - sr
-	top_panel.offset_bottom = 74.0 + st
+	top_panel.offset_bottom = 72.0 + st
 	add_child(top_panel)
 
 	var top_hbox: HBoxContainer = HBoxContainer.new()
-	top_hbox.add_theme_constant_override("separation", 10)
+	top_hbox.add_theme_constant_override("separation", 8)
 	top_panel.add_child(top_hbox)
 
 	_status_label = Label.new()
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_status_label.add_theme_font_size_override("font_size", 16)
+	_status_label.add_theme_font_size_override("font_size", 15)
 	top_hbox.add_child(_status_label)
 
-	_ai_button = _make_button("AI: ON", Vector2(84.0, 44.0), _on_ai_pressed)
+	_ai_button = _make_button("AI: BẬT", Vector2(92.0, 38.0), _on_ai_pressed)
 	top_hbox.add_child(_ai_button)
 
-	_fog_button = _make_button("Fog: ON", Vector2(84.0, 44.0), _on_fog_pressed)
+	_fog_button = _make_button("Sương: BẬT", Vector2(106.0, 38.0), _on_fog_pressed)
 	top_hbox.add_child(_fog_button)
 
-	top_hbox.add_child(_make_button("Menu", Vector2(84.0, 44.0), func() -> void:
+	top_hbox.add_child(_make_button("Tạm dừng", Vector2(98.0, 38.0), func() -> void:
 		pause_requested.emit()
 	))
 
 	if _debug_panel != null:
-		top_hbox.add_child(_make_button("Debug", Vector2(78.0, 44.0), func() -> void:
+		top_hbox.add_child(_make_button("Debug", Vector2(80.0, 38.0), func() -> void:
 			_debug_panel.visible = not _debug_panel.visible
 		))
 
 	# Mobile Right-side Touch Action Bar (No D-Pad needed: 1-finger drag pans map!)
 	_right_panel = PanelContainer.new()
+	UiThemeBuilder.apply_hud_panel(_right_panel)
 	_right_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	_right_panel.offset_left = -156.0 - sr
-	_right_panel.offset_top = -220.0
+	_right_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_right_panel.offset_left = -192.0 - sr
+	_right_panel.offset_top = -195.0
 	_right_panel.offset_right = -12.0 - sr
-	_right_panel.offset_bottom = 185.0
+	_right_panel.offset_bottom = 195.0
 	add_child(_right_panel)
 
 	var right_vbox: VBoxContainer = VBoxContainer.new()
-	right_vbox.add_theme_constant_override("separation", 7)
+	right_vbox.add_theme_constant_override("separation", 6)
 	_right_panel.add_child(right_vbox)
 
-	var btn_smart: Button = _make_button("Lia map", Vector2(128.0, 44.0), func() -> void:
+	var btn_smart: Button = _make_button("Lia bản đồ", Vector2(152.0, 40.0), func() -> void:
 		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.SMART)
 	)
-	var btn_lasso: Button = _make_button("Khoanh chon", Vector2(128.0, 48.0), func() -> void:
+	var btn_lasso: Button = _make_button("Khoanh chọn", Vector2(152.0, 42.0), func() -> void:
 		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.LASSO)
 	)
-	var btn_move: Button = _make_button("Di chuyen", Vector2(128.0, 42.0), func() -> void:
+	var btn_move: Button = _make_button("Hành quân", Vector2(152.0, 40.0), func() -> void:
 		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.MOVE)
 	)
-	var btn_attack: Button = _make_button("Tan cong", Vector2(128.0, 42.0), func() -> void:
+	var btn_attack: Button = _make_button("Tấn công", Vector2(152.0, 40.0), func() -> void:
 		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.ATTACK)
 	)
 	_mode_buttons[SelectionController.TouchMode.SMART] = btn_smart
@@ -170,38 +174,39 @@ func _build_ui() -> void:
 	right_vbox.add_child(btn_move)
 	right_vbox.add_child(btn_attack)
 
-	_additive_button = _make_button("Chon them: OFF", Vector2(128.0, 40.0), _on_additive_pressed)
+	_additive_button = _make_button("Cộng dồn: TẮT", Vector2(152.0, 40.0), _on_additive_pressed)
 	right_vbox.add_child(_additive_button)
 
-	right_vbox.add_child(_make_button("Chon tat ca", Vector2(128.0, 42.0), func() -> void:
+	right_vbox.add_child(_make_button("Chọn tất cả", Vector2(152.0, 40.0), func() -> void:
 		if _selection != null: _selection.select_all_controlled()
 	))
-	right_vbox.add_child(_make_button("Bo chon", Vector2(128.0, 40.0), func() -> void:
+	right_vbox.add_child(_make_button("Bỏ chọn", Vector2(152.0, 40.0), func() -> void:
 		if _selection != null: _selection.clear_selection()
 	))
 
 	var nav_row: HBoxContainer = HBoxContainer.new()
 	nav_row.add_theme_constant_override("separation", 6)
 	right_vbox.add_child(nav_row)
-	nav_row.add_child(_make_button("Home", Vector2(40.0, 42.0), func() -> void:
+	nav_row.add_child(_make_button("Về đô", Vector2(66.0, 38.0), func() -> void:
 		if _camera_controller != null and _selection != null:
-			var home_pos: Vector2 = Vector2(560.0, 1080.0) if _selection.controlled_team == GameTypes.TeamID.TEAM_A else Vector2(3280.0, 1080.0)
+			var home_pos: Vector2 = Vector2(960.0, 1080.0) if _selection.controlled_team == GameTypes.TeamID.TEAM_A else Vector2(2880.0, 1080.0)
 			_camera_controller.focus_on(home_pos)
 	))
-	nav_row.add_child(_make_button("+", Vector2(38.0, 42.0), func() -> void:
+	nav_row.add_child(_make_button("+", Vector2(40.0, 38.0), func() -> void:
 		if _camera_controller != null: _camera_controller.zoom_by(0.15)
 	))
-	nav_row.add_child(_make_button("-", Vector2(38.0, 42.0), func() -> void:
+	nav_row.add_child(_make_button("-", Vector2(40.0, 38.0), func() -> void:
 		if _camera_controller != null: _camera_controller.zoom_by(-0.15)
 	))
 
 	# Bottom command & recruitment bar
 	var bottom_panel: PanelContainer = PanelContainer.new()
+	UiThemeBuilder.apply_hud_panel(bottom_panel)
 	bottom_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	bottom_panel.offset_left = 12.0 + sl
-	bottom_panel.offset_top = -84.0 - sb
+	bottom_panel.offset_top = -76.0 - sb
 	bottom_panel.offset_right = -12.0 - sr
-	bottom_panel.offset_bottom = -12.0 - sb
+	bottom_panel.offset_bottom = -10.0 - sb
 	add_child(bottom_panel)
 
 	var bottom_hbox: HBoxContainer = HBoxContainer.new()
@@ -209,18 +214,18 @@ func _build_ui() -> void:
 	bottom_panel.add_child(bottom_hbox)
 
 	_selection_label = Label.new()
-	_selection_label.custom_minimum_size = Vector2(240.0, 0.0)
+	_selection_label.custom_minimum_size = Vector2(215.0, 0.0)
 	_selection_label.add_theme_font_size_override("font_size", 14)
-	_selection_label.text = "Chua chon don vi"
+	_selection_label.text = "Chưa chọn đơn vị"
 	bottom_hbox.add_child(_selection_label)
 
 	for pair: Array in [
-		["Hold", GameTypes.CommandType.HOLD],
-		["Retreat", GameTypes.CommandType.RETREAT],
-		["Stop [X]", GameTypes.CommandType.STOP],
+		["Giữ vị trí", GameTypes.CommandType.HOLD],
+		["Rút lui", GameTypes.CommandType.RETREAT],
+		["Dừng [X]", GameTypes.CommandType.STOP],
 	]:
 		var cmd_type: GameTypes.CommandType = pair[1]
-		bottom_hbox.add_child(_make_button(pair[0], Vector2(86.0, 50.0), func() -> void:
+		bottom_hbox.add_child(_make_button(pair[0], Vector2(102.0, 42.0), func() -> void:
 			if _selection != null:
 				var home_x: float = 260.0 if _selection.controlled_team == GameTypes.TeamID.TEAM_A else 3580.0
 				var target: Vector2 = Vector2(home_x, 1080.0) if cmd_type == GameTypes.CommandType.RETREAT else Vector2.ZERO
@@ -229,6 +234,13 @@ func _build_ui() -> void:
 
 	bottom_hbox.add_child(VSeparator.new())
 
+	var vn_names: Dictionary = {
+		GameTypes.UnitType.INFANTRY: "Bộ binh",
+		GameTypes.UnitType.CAVALRY: "Kỵ binh",
+		GameTypes.UnitType.ELEPHANT: "Tượng binh",
+		GameTypes.UnitType.ARCHER: "Cung thủ",
+		GameTypes.UnitType.SUPPLY: "Tiếp vận",
+	}
 	for utype: GameTypes.UnitType in [
 		GameTypes.UnitType.INFANTRY,
 		GameTypes.UnitType.CAVALRY,
@@ -237,8 +249,9 @@ func _build_ui() -> void:
 		GameTypes.UnitType.SUPPLY,
 	]:
 		var def: UnitDefinition = _catalog.get_definition(utype)
-		var label_txt: String = "+ %s (%dF/%dM)" % [def.display_name, def.recruitment_food, def.recruitment_materiel] if def != null else "+ Unit"
-		bottom_hbox.add_child(_make_button(label_txt, Vector2(138.0, 50.0), func() -> void:
+		var uname: String = vn_names.get(utype, def.display_name if def != null else "Quân")
+		var label_txt: String = "+ %s (%dL/%dN)" % [uname, def.recruitment_food, def.recruitment_materiel] if def != null else "+ " + uname
+		bottom_hbox.add_child(_make_button(label_txt, Vector2(158.0, 42.0), func() -> void:
 			recruit_requested.emit(utype)
 		))
 
@@ -247,7 +260,9 @@ func _make_button(text_str: String, min_size: Vector2, callback: Callable) -> Bu
 	var btn: Button = Button.new()
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.custom_minimum_size = min_size
+	btn.add_theme_font_size_override("font_size", 14)
 	btn.text = text_str
+	UiThemeBuilder.apply_hud_button(btn, false)
 	btn.pressed.connect(callback)
 	return btn
 
@@ -269,23 +284,23 @@ func _process(_delta: float) -> void:
 	var camps_a: int = _world_manager.query_buildings(GameTypes.TeamID.TEAM_A, GameTypes.BuildingType.CAMP).size()
 	var camps_b: int = _world_manager.query_buildings(GameTypes.TeamID.TEAM_B, GameTypes.BuildingType.CAMP).size()
 
-	_status_label.text = "Ngay %d (%d%%) | Luong: %d | Nhu: %d | Quan A:%d B:%d | Trai A:%d B:%d" % [
+	_status_label.text = "Ngày %d (%d%%) | Lương: %d | Nhu: %d | Quân A:%d B:%d | Trại A:%d B:%d" % [
 		day, pct, food, mat, pop_a, pop_b, camps_a, camps_b
 	]
 
 	if _selection != null and _selection_label != null:
 		var sel_ids: PackedInt64Array = _selection.get_selected_ids()
 		if sel_ids.is_empty():
-			_selection_label.text = "Chua chon don vi"
+			_selection_label.text = "Chưa chọn đơn vị"
 		elif sel_ids.size() == 1:
 			var u: UnitEntity = _army_manager.get_unit_entity(sel_ids[0])
 			if u != null and u.definition != null:
 				var k_tag: String = " [VUA]" if u.is_king else ""
-				_selection_label.text = "%s%s | HP %.0f/%.0f | ATK %.0f" % [
+				_selection_label.text = "%s%s | HP %.0f/%.0f | Công %.0f" % [
 					u.definition.display_name, k_tag, u.health, u.max_health, u.definition.attack
 				]
 		else:
-			_selection_label.text = "Da chon: %d don vi" % sel_ids.size()
+			_selection_label.text = "Đã chọn: %d đơn vị" % sel_ids.size()
 
 
 func _on_touch_mode_changed(_mode: SelectionController.TouchMode) -> void:
@@ -297,7 +312,7 @@ func _refresh_mode_buttons() -> void:
 		return
 	for mode: SelectionController.TouchMode in _mode_buttons.keys():
 		var btn: Button = _mode_buttons[mode]
-		btn.modulate = Color(0.55, 1.0, 0.65) if _selection.touch_mode == mode else Color.WHITE
+		UiThemeBuilder.apply_hud_button(btn, _selection.touch_mode == mode)
 
 
 func _on_additive_pressed() -> void:
@@ -305,17 +320,17 @@ func _on_additive_pressed() -> void:
 		return
 	var next_val: bool = not _selection.additive_mode
 	_selection.set_additive_mode(next_val)
-	_additive_button.text = "Chon them: ON" if next_val else "Chon them: OFF"
-	_additive_button.modulate = Color(0.55, 1.0, 0.65) if next_val else Color.WHITE
+	_additive_button.text = "Cộng dồn: BẬT" if next_val else "Cộng dồn: TẮT"
+	UiThemeBuilder.apply_hud_button(_additive_button, next_val)
 
 
 func _on_ai_pressed() -> void:
-	var next_on: bool = _ai_button.text != "AI: ON"
-	_ai_button.text = "AI: ON" if next_on else "AI: OFF"
+	var next_on: bool = _ai_button.text != "AI: BẬT"
+	_ai_button.text = "AI: BẬT" if next_on else "AI: TẮT"
 	ai_toggled.emit(next_on)
 
 
 func _on_fog_pressed() -> void:
-	var next_on: bool = _fog_button.text != "Fog: ON"
-	_fog_button.text = "Fog: ON" if next_on else "Fog: OFF"
+	var next_on: bool = _fog_button.text != "Sương: BẬT"
+	_fog_button.text = "Sương: BẬT" if next_on else "Sương: TẮT"
 	fog_toggled.emit(next_on)

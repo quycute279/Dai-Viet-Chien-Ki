@@ -27,6 +27,15 @@
 - Preserve sandbox independence. A's F6 scene must not load B's unfinished code, and vice versa.
 - See `docs/DEVELOPMENT_OWNERSHIP.md` for state authority and review rules.
 
+## Art & Godot UI integration
+
+- Follow `Dai_Viet_Chien_Ki_Art_Kit_v1.0/art-direction/{ART_STYLE_GUIDE,HISTORICAL_GUIDE,ASSET_RULES,ANIMATION_RULES,PROMPTS,QA}.md` and `COLOR_PALETTE.json` when present. Generate in small batches for user review, separate master art from `assets/runtime/`, record provenance in `assets/manifests/`, and never overwrite approved assets or commit unreviewed art without explicit user approval.
+- **9-Slice 1:1 Runtime Scale Rule**: Never bind oversized master frames/plaques directly to small Godot `StyleBoxTexture` controls (which collapses the center slice, collides corner gussets, and aliases without mipmaps). Pre-resample runtime UI PNGs to exact 1:1 target UI pixel heights (e.g. `56px` menu/modal buttons, `38px` compact HUD buttons, `144px` modal panels, `78px` HUD strip panels) so `texture_margin_top + texture_margin_bottom <= 0.65 * control_min_height` and `texture_margin_left + texture_margin_right <= 0.65 * control_min_width`.
+- **Corner Gusset & Content Margin Rule**: Measure pixel bounds so `texture_margin_*` fully encloses any corner gussets/ornaments (never slice through diagonal bevels), and set `content_margin_*` past the inner rim so Vietnamese accented text never touches borders.
+- **Derived Control Styling & Layout**: In Godot `Theme`, explicitly style `OptionButton` (extra right padding for dropdown arrow) and `CheckButton` (clean flat row, never heavy 3D button plaques) separately from `Button`. Use `SIZE_SHRINK_BEGIN` on standalone CTA/toggle buttons inside `VBoxContainer` so they do not stretch across wide panels.
+- **Safe Area & Camera Bounds**: Query `DisplayServer.get_display_safe_area()` only on mobile (`iOS` / `Android`), never on desktop windowed mode. Clamp `Camera2D` center by `viewport_size * 0.5 / zoom` inside `map_bounds` so black void never appears past map edges.
+- **Mandatory GPU Visual Self-Check**: After wiring any UI, icon, terrain, building, or unit asset in Godot, render and inspect actual GPU viewport screenshots (`frame_post_draw` -> `get_viewport().get_texture().get_image()`) to verify crispness, alignment, alpha edges, and Vietnamese diacritics before presenting to the user.
+
 ## Validation and Git safety
 
 - Run `./tools/run_checks.ps1 -GodotPath '<Godot console executable>'`: editor import, native headless tests, four scene smoke checks, `git diff --check`.

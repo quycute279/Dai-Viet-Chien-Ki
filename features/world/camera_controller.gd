@@ -30,6 +30,7 @@ func zoom_by(delta_zoom: float) -> void:
 		return
 	var z: float = clampf(_camera.zoom.x + delta_zoom, min_zoom, max_zoom)
 	_camera.zoom = Vector2(z, z)
+	_clamp_camera()
 
 
 func focus_on(world_pos: Vector2) -> void:
@@ -96,5 +97,22 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _clamp_camera() -> void:
-	_camera.position.x = clampf(_camera.position.x, map_bounds.position.x, map_bounds.end.x)
-	_camera.position.y = clampf(_camera.position.y, map_bounds.position.y, map_bounds.end.y)
+	var half_w: float = 0.0
+	var half_h: float = 0.0
+	var vp: Viewport = _camera.get_viewport()
+	if vp != null and _camera.zoom.x > 0.0:
+		var vp_size: Vector2 = vp.get_visible_rect().size
+		half_w = vp_size.x * 0.5 / _camera.zoom.x
+		half_h = vp_size.y * 0.5 / _camera.zoom.y
+	var min_x: float = map_bounds.position.x + half_w
+	var max_x: float = map_bounds.end.x - half_w
+	if min_x <= max_x:
+		_camera.position.x = clampf(_camera.position.x, min_x, max_x)
+	else:
+		_camera.position.x = map_bounds.get_center().x
+	var min_y: float = map_bounds.position.y + half_h
+	var max_y: float = map_bounds.end.y - half_h
+	if min_y <= max_y:
+		_camera.position.y = clampf(_camera.position.y, min_y, max_y)
+	else:
+		_camera.position.y = map_bounds.get_center().y

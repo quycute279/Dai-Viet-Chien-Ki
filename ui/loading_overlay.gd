@@ -5,11 +5,11 @@ extends Control
 signal loading_finished
 
 const TIPS: PackedStringArray = [
-	"Meo: Ky binh co toc do cao nhat tren Dong bang, nhung giam manh trong Rung va Doi nui.",
-	"Meo: Chiem giu 6 Doanh trai ban dau cua dich hoac ha guc Vua de gianh chien thang.",
-	"Meo: Quan Tiep te (Supply) khong the chiem doanh trai va khong tham gia chien dau.",
-	"Meo: Khoanh chon quan nhu Paint, cham dup 2 lan ra ban do de dieu quan.",
-	"Meo: Tuong binh co sinh luc va sat thuong cao, thich hop dot pha doi hinh dich.",
+	"Mẹo: Kỵ binh cơ động nhanh nhất trên Đồng bằng, nhưng giảm mạnh tốc độ trong Rừng và Đồi núi.",
+	"Mẹo: Chiếm giữ cả 6 Doanh trại gốc của đối phương hoặc hạ gục Chủ tướng để giành chiến thắng.",
+	"Mẹo: Quân Tiếp tế không tham gia giao chiến và không thể chiếm giữ doanh trại.",
+	"Mẹo: Bấm 'Khoanh chọn' để vẽ vòng chọn quân như Paint, chạm đúp 2 lần ra bản đồ để điều quân.",
+	"Mẹo: Tượng binh có sinh lực và sức công phá lớn, thích hợp đột phá đội hình địch.",
 ]
 
 var _progress_bar: ProgressBar
@@ -21,6 +21,7 @@ var _done: bool = false
 
 
 func _ready() -> void:
+	theme = UiThemeBuilder.get_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build_ui()
