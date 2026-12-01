@@ -30,12 +30,16 @@ var _enemy_unit_textures: Dictionary[GameTypes.UnitType, Texture2D] = {
 	GameTypes.UnitType.INFANTRY: load("res://assets/runtime/units/unit_mongol_infantry_v001.png") as Texture2D,
 	GameTypes.UnitType.ARCHER: load("res://assets/runtime/units/unit_mongol_archer_v001.png") as Texture2D,
 	GameTypes.UnitType.CAVALRY: load("res://assets/runtime/units/unit_mongol_cavalry_v001.png") as Texture2D,
+	GameTypes.UnitType.SUPPLY: load("res://assets/runtime/units/unit_mongol_supply_v001.png") as Texture2D,
 }
 var _tex_mongol_king: Texture2D = load("res://assets/runtime/units/unit_mongol_king_v001.png") as Texture2D
 var _enemy_walk_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
 	GameTypes.UnitType.INFANTRY: load("res://assets/runtime/units/sheet_mongol_infantry_walk_v001.png") as Texture2D,
 	GameTypes.UnitType.ARCHER: load("res://assets/runtime/units/sheet_mongol_archer_walk_v001.png") as Texture2D,
+	GameTypes.UnitType.CAVALRY: load("res://assets/runtime/units/sheet_mongol_cavalry_walk_v001.png") as Texture2D,
+	GameTypes.UnitType.SUPPLY: load("res://assets/runtime/units/sheet_mongol_supply_walk_v001.png") as Texture2D,
 }
+var _sheet_mongol_king_walk: Texture2D = load("res://assets/runtime/units/sheet_mongol_king_walk_v001.png") as Texture2D
 var _walk_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
 	GameTypes.UnitType.INFANTRY: load("res://assets/runtime/units/sheet_tran_infantry_walk_v001.png") as Texture2D,
 	GameTypes.UnitType.ARCHER: load("res://assets/runtime/units/sheet_tran_archer_walk_v001.png") as Texture2D,
@@ -51,9 +55,16 @@ var _attack_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
 	GameTypes.UnitType.ELEPHANT: load("res://assets/runtime/units/sheet_tran_elephant_attack_v001.png") as Texture2D,
 }
 var _sheet_king_attack: Texture2D = load("res://assets/runtime/units/sheet_tran_king_attack_v001.png") as Texture2D
+var _enemy_attack_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
+	GameTypes.UnitType.INFANTRY: load("res://assets/runtime/units/sheet_mongol_infantry_attack_v001.png") as Texture2D,
+	GameTypes.UnitType.ARCHER: load("res://assets/runtime/units/sheet_mongol_archer_attack_v001.png") as Texture2D,
+	GameTypes.UnitType.CAVALRY: load("res://assets/runtime/units/sheet_mongol_cavalry_attack_v001.png") as Texture2D,
+}
+var _sheet_mongol_king_attack: Texture2D = load("res://assets/runtime/units/sheet_mongol_king_attack_v001.png") as Texture2D
 var _anim_time: float = 0.0
 var _attack_anim_timer: float = 0.0
 var _prev_attack_cooldown: float = 0.0
+var _move_grace_timer: float = 0.0
 var _last_pos: Vector2 = Vector2.ZERO
 var _is_moving: bool = false
 
@@ -110,7 +121,8 @@ func setup(
 func _process(delta: float) -> void:
 	if not alive:
 		return
-	var attack_sheet: Texture2D = _sheet_king_attack if is_king else (null if definition == null else _attack_sheets.get(definition.unit_type, null))
+	var use_mongol_atk: bool = team == GameTypes.TeamID.TEAM_B and ((is_king and _sheet_mongol_king_attack != null) or (not is_king and _enemy_attack_sheets.has(definition.unit_type)))
+	var attack_sheet: Texture2D = (_sheet_mongol_king_attack if is_king else _enemy_attack_sheets.get(definition.unit_type, null)) if use_mongol_atk else (_sheet_king_attack if is_king else (null if definition == null else _attack_sheets.get(definition.unit_type, null)))
 	if attack_cooldown > _prev_attack_cooldown + 0.05 and attack_sheet != null:
 		_attack_anim_timer = 0.40
 	_prev_attack_cooldown = attack_cooldown
@@ -119,12 +131,17 @@ func _process(delta: float) -> void:
 		_attack_anim_timer = maxf(0.0, _attack_anim_timer - delta)
 		attack_redraw = true
 
-	var moved: bool = position.distance_squared_to(_last_pos) > 0.25 or order_state == OrderState.MOVE or order_state == OrderState.RETREAT
+	var moved_now: bool = position.distance_squared_to(_last_pos) > 0.04 or order_state == OrderState.MOVE or order_state == OrderState.RETREAT
 	_last_pos = position
+	if moved_now:
+		_move_grace_timer = 0.15
+	elif _move_grace_timer > 0.0:
+		_move_grace_timer = maxf(0.0, _move_grace_timer - delta)
+	var moved: bool = _move_grace_timer > 0.0
 	var has_walk: bool = false
 	if definition != null:
 		if team == GameTypes.TeamID.TEAM_B and ((is_king and _tex_mongol_king != null) or (not is_king and _enemy_unit_textures.has(definition.unit_type))):
-			has_walk = not is_king and _enemy_walk_sheets.has(definition.unit_type) and _enemy_walk_sheets[definition.unit_type] != null
+			has_walk = (_sheet_mongol_king_walk != null) if is_king else (_enemy_walk_sheets.has(definition.unit_type) and _enemy_walk_sheets[definition.unit_type] != null)
 		else:
 			has_walk = (is_king and _sheet_king_walk != null) or (not is_king and _walk_sheets.has(definition.unit_type) and _walk_sheets[definition.unit_type] != null)
 	if moved and has_walk:
@@ -212,8 +229,8 @@ func _draw() -> void:
 		var flip: bool = facing.x < -0.05
 		var top_y: float = -sprite_size + 5.0
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
-		var walk_sheet: Texture2D = (null if is_king else _enemy_walk_sheets.get(definition.unit_type, null)) if use_mongol else (_sheet_king_walk if is_king else _walk_sheets.get(definition.unit_type, null))
-		var attack_sheet: Texture2D = null if use_mongol else (_sheet_king_attack if is_king else _attack_sheets.get(definition.unit_type, null))
+		var walk_sheet: Texture2D = (_sheet_mongol_king_walk if is_king else _enemy_walk_sheets.get(definition.unit_type, null)) if use_mongol else (_sheet_king_walk if is_king else _walk_sheets.get(definition.unit_type, null))
+		var attack_sheet: Texture2D = (_sheet_mongol_king_attack if is_king else _enemy_attack_sheets.get(definition.unit_type, null)) if use_mongol else (_sheet_king_attack if is_king else _attack_sheets.get(definition.unit_type, null))
 		if _attack_anim_timer > 0.0 and attack_sheet != null:
 			var atk_cell: float = 192.0 if (not is_king and definition.unit_type == GameTypes.UnitType.ELEPHANT) else 128.0
 			var atk_idx: int = clampi(int(floorf((0.40 - _attack_anim_timer) * 10.0)), 0, 3)

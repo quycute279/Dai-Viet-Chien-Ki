@@ -263,7 +263,8 @@ func _spawn_initial_forces() -> void:
 		var row: int = i % 6
 		var col: int = i / 6
 		var uid_a: int = _army_manager.spawn_unit(GameTypes.TeamID.TEAM_A, roster[i], Vector2(480.0 + col * 48.0, 960.0 + row * 48.0), army_a)
-		var uid_b: int = _army_manager.spawn_unit(GameTypes.TeamID.TEAM_B, roster[i], Vector2(3360.0 - col * 48.0, 960.0 + row * 48.0), army_b)
+		var type_b: GameTypes.UnitType = GameTypes.UnitType.CAVALRY if roster[i] == GameTypes.UnitType.ELEPHANT else roster[i]
+		var uid_b: int = _army_manager.spawn_unit(GameTypes.TeamID.TEAM_B, type_b, Vector2(3360.0 - col * 48.0, 960.0 + row * 48.0), army_b)
 		if roster[i] == GameTypes.UnitType.SUPPLY:
 			_world_manager.register_carrier_storage(uid_a, GameTypes.TeamID.TEAM_A, 400)
 			_world_manager.register_carrier_storage(uid_b, GameTypes.TeamID.TEAM_B, 400)

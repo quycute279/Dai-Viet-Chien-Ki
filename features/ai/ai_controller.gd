@@ -59,7 +59,7 @@ func _try_recruit() -> void:
 		GameTypes.UnitType.ARCHER,
 		GameTypes.UnitType.CAVALRY,
 		GameTypes.UnitType.INFANTRY,
-		GameTypes.UnitType.ELEPHANT,
+		GameTypes.UnitType.CAVALRY,
 	]
 	var next_type: GameTypes.UnitType = order[_recruit_cycle % order.size()]
 	var def: UnitDefinition = _catalog.get_definition(next_type)
@@ -89,17 +89,61 @@ func _command_idle_units() -> void:
 			idle_ids.append(unit.entity_id)
 			center += unit.position
 
-	if idle_ids.size() < 2:
-		return
-	center /= float(idle_ids.size())
+	if idle_ids.size() >= 2:
+		center /= float(idle_ids.size())
+		var target_pos: Vector2 = _pick_target(center)
+		var cmd: GameCommand = GameCommand.new()
+		cmd.command_type = GameTypes.CommandType.ATTACK
+		cmd.issuing_team = controlled_team
+		cmd.recipient_ids = idle_ids
+		cmd.target_position = target_pos
+		_army_manager.submit_command(cmd)
 
-	var target_pos: Vector2 = _pick_target(center)
-	var cmd: GameCommand = GameCommand.new()
-	cmd.command_type = GameTypes.CommandType.ATTACK
-	cmd.issuing_team = controlled_team
-	cmd.recipient_ids = idle_ids
-	cmd.target_position = target_pos
-	_army_manager.submit_command(cmd)
+	_command_supply_and_king()
+
+
+func _command_supply_and_king() -> void:
+	var capitals: Array[BuildingView] = _world_manager.query_buildings(controlled_team, GameTypes.BuildingType.CAPITAL)
+	if capitals.is_empty():
+		return
+	var cap_pos: Vector2 = capitals[0].position
+	var front_center: Vector2 = Vector2.ZERO
+	var front_count: int = 0
+	var idle_supply: PackedInt64Array = PackedInt64Array()
+	var idle_kings: PackedInt64Array = PackedInt64Array()
+	for unit: UnitEntity in _army_manager.get_all_living_units():
+		if unit.team != controlled_team:
+			continue
+		if unit.is_king:
+			if unit.order_state == UnitEntity.OrderState.IDLE:
+				idle_kings.append(unit.entity_id)
+		elif unit.definition != null and unit.definition.unit_type == GameTypes.UnitType.SUPPLY:
+			if unit.order_state == UnitEntity.OrderState.IDLE:
+				idle_supply.append(unit.entity_id)
+		else:
+			front_center += unit.position
+			front_count += 1
+
+	if not idle_supply.is_empty():
+		var supply_target: Vector2 = cap_pos + Vector2(-120.0, 0.0)
+		if front_count > 0:
+			front_center /= float(front_count)
+			supply_target = front_center.lerp(cap_pos, 0.25)
+		var scmd: GameCommand = GameCommand.new()
+		scmd.command_type = GameTypes.CommandType.MOVE
+		scmd.issuing_team = controlled_team
+		scmd.recipient_ids = idle_supply
+		scmd.target_position = supply_target
+		_army_manager.submit_command(scmd)
+
+	if not idle_kings.is_empty():
+		var patrol_y: float = 110.0 if (int(Time.get_ticks_msec() / 3000) % 2 == 0) else -110.0
+		var kcmd: GameCommand = GameCommand.new()
+		kcmd.command_type = GameTypes.CommandType.MOVE
+		kcmd.issuing_team = controlled_team
+		kcmd.recipient_ids = idle_kings
+		kcmd.target_position = cap_pos + Vector2(-170.0, patrol_y)
+		_army_manager.submit_command(kcmd)
 
 
 func _pick_target(from_pos: Vector2) -> Vector2:
