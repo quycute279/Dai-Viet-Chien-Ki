@@ -69,8 +69,13 @@ var _idle_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
 	GameTypes.UnitType.SUPPLY: load("res://assets/runtime/units/sheet_tran_supply_idle_v001.png") as Texture2D,
 }
 var _sheet_king_idle: Texture2D = load("res://assets/runtime/units/sheet_tran_king_idle_v001.png") as Texture2D
-var _enemy_idle_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {}
-var _sheet_mongol_king_idle: Texture2D = null
+var _enemy_idle_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
+	GameTypes.UnitType.INFANTRY: load("res://assets/runtime/units/sheet_mongol_infantry_idle_v001.png") as Texture2D,
+	GameTypes.UnitType.ARCHER: load("res://assets/runtime/units/sheet_mongol_archer_idle_v001.png") as Texture2D,
+	GameTypes.UnitType.CAVALRY: load("res://assets/runtime/units/sheet_mongol_cavalry_idle_v001.png") as Texture2D,
+	GameTypes.UnitType.SUPPLY: load("res://assets/runtime/units/sheet_mongol_supply_idle_v001.png") as Texture2D,
+}
+var _sheet_mongol_king_idle: Texture2D = load("res://assets/runtime/units/sheet_mongol_king_idle_v001.png") as Texture2D
 var _anim_time: float = 0.0
 var _idle_time: float = 0.0
 var _attack_anim_timer: float = 0.0
