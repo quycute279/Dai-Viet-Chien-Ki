@@ -64,27 +64,55 @@ func set_ai_button_state(enabled: bool) -> void:
 		_ai_button.text = "AI: ON" if enabled else "AI: OFF"
 
 
+func _compute_safe_insets() -> Dictionary:
+	var left: float = 0.0
+	var right: float = 0.0
+	var top: float = 0.0
+	var bottom: float = 0.0
+	if DisplayServer.get_name() != "headless":
+		var win_size: Vector2i = DisplayServer.window_get_size()
+		var safe: Rect2i = DisplayServer.get_display_safe_area()
+		var vp_size: Vector2 = get_viewport_rect().size
+		if win_size.x > 0 and win_size.y > 0 and vp_size.x > 0.0 and vp_size.y > 0.0:
+			var sx: float = vp_size.x / float(win_size.x)
+			var sy: float = vp_size.y / float(win_size.y)
+			left = maxf(0.0, float(safe.position.x) * sx)
+			top = maxf(0.0, float(safe.position.y) * sy)
+			right = maxf(0.0, float(win_size.x - safe.end.x) * sx)
+			bottom = maxf(0.0, float(win_size.y - safe.end.y) * sy)
+	if OS.get_name() == "iOS" or OS.get_name() == "Android":
+		left = maxf(left, 76.0)
+		right = maxf(right, 76.0)
+		bottom = maxf(bottom, 22.0)
+	return {"left": left, "right": right, "top": top, "bottom": bottom}
+
+
 func _build_ui() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var safe: Dictionary = _compute_safe_insets()
+	var sl: float = safe["left"]
+	var sr: float = safe["right"]
+	var st: float = safe["top"]
+	var sb: float = safe["bottom"]
 
 	# Top-left Minimap
 	_minimap = MinimapWidget.new()
 	_minimap.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_minimap.offset_left = 12.0
-	_minimap.offset_top = 12.0
-	_minimap.offset_right = 252.0
-	_minimap.offset_bottom = 147.0
+	_minimap.offset_left = 12.0 + sl
+	_minimap.offset_top = 12.0 + st
+	_minimap.offset_right = 252.0 + sl
+	_minimap.offset_bottom = 147.0 + st
 	add_child(_minimap)
 	_minimap.setup(_world_manager, _army_manager, _camera, _camera_controller, _fog_of_war)
 
 	# Top-right status bar
 	var top_panel: PanelContainer = PanelContainer.new()
 	top_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	top_panel.offset_left = -920.0
-	top_panel.offset_top = 12.0
-	top_panel.offset_right = -12.0
-	top_panel.offset_bottom = 74.0
+	top_panel.offset_left = -920.0 - sr
+	top_panel.offset_top = 12.0 + st
+	top_panel.offset_right = -12.0 - sr
+	top_panel.offset_bottom = 74.0 + st
 	add_child(top_panel)
 
 	var top_hbox: HBoxContainer = HBoxContainer.new()
@@ -114,9 +142,9 @@ func _build_ui() -> void:
 	# Mobile Right-side Touch Action Bar
 	_right_panel = PanelContainer.new()
 	_right_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	_right_panel.offset_left = -152.0
+	_right_panel.offset_left = -152.0 - sr
 	_right_panel.offset_top = -250.0
-	_right_panel.offset_right = -12.0
+	_right_panel.offset_right = -12.0 - sr
 	_right_panel.offset_bottom = 195.0
 	add_child(_right_panel)
 
@@ -172,10 +200,10 @@ func _build_ui() -> void:
 	# Mobile Left-side Camera D-Pad
 	_cam_panel = PanelContainer.new()
 	_cam_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_cam_panel.offset_left = 12.0
-	_cam_panel.offset_top = -258.0
-	_cam_panel.offset_right = 186.0
-	_cam_panel.offset_bottom = -96.0
+	_cam_panel.offset_left = 12.0 + sl
+	_cam_panel.offset_top = -258.0 - sb
+	_cam_panel.offset_right = 186.0 + sl
+	_cam_panel.offset_bottom = -96.0 - sb
 	add_child(_cam_panel)
 
 	var cam_grid: GridContainer = GridContainer.new()
@@ -201,10 +229,10 @@ func _build_ui() -> void:
 	# Bottom command & recruitment bar
 	var bottom_panel: PanelContainer = PanelContainer.new()
 	bottom_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom_panel.offset_left = 12.0
-	bottom_panel.offset_top = -84.0
-	bottom_panel.offset_right = -12.0
-	bottom_panel.offset_bottom = -12.0
+	bottom_panel.offset_left = 12.0 + sl
+	bottom_panel.offset_top = -84.0 - sb
+	bottom_panel.offset_right = -12.0 - sr
+	bottom_panel.offset_bottom = -12.0 - sb
 	add_child(bottom_panel)
 
 	var bottom_hbox: HBoxContainer = HBoxContainer.new()

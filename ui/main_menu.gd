@@ -29,15 +29,26 @@ func setup(p_settings: SettingsStore) -> void:
 func _build_ui() -> void:
 	var backdrop: ColorRect = ColorRect.new()
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop.color = Color(0.05, 0.08, 0.09, 0.90)
+	backdrop.color = Color(0.05, 0.08, 0.09, 0.94)
 	add_child(backdrop)
 
+	var key_tex: Texture2D = load("res://assets/branding/splash_art.jpg") as Texture2D
+	if key_tex != null:
+		var art_bg: TextureRect = TextureRect.new()
+		art_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		art_bg.texture = key_tex
+		art_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art_bg.modulate = Color(1.0, 1.0, 1.0, 0.20)
+		add_child(art_bg)
+
+	var side_pad: int = 120 if (OS.get_name() == "iOS" or OS.get_name() == "Android") else 64
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 64)
-	margin.add_theme_constant_override("margin_top", 48)
-	margin.add_theme_constant_override("margin_right", 64)
-	margin.add_theme_constant_override("margin_bottom", 48)
+	margin.add_theme_constant_override("margin_left", side_pad)
+	margin.add_theme_constant_override("margin_top", 40)
+	margin.add_theme_constant_override("margin_right", side_pad)
+	margin.add_theme_constant_override("margin_bottom", 40)
 	add_child(margin)
 
 	var hbox: HBoxContainer = HBoxContainer.new()
@@ -58,8 +69,8 @@ func _build_ui() -> void:
 
 	var ver: Label = Label.new()
 	ver.add_theme_font_size_override("font_size", 15)
-	ver.add_theme_color_override("font_color", Color(0.65, 0.75, 0.72, 1.0))
-	ver.text = "Phien ban Prototype | PC & Mobile"
+	ver.add_theme_color_override("font_color", Color(0.85, 0.78, 0.52, 1.0))
+	ver.text = "Prototype by DAN9 | PC & Mobile"
 	nav_vbox.add_child(ver)
 
 	nav_vbox.add_child(HSeparator.new())

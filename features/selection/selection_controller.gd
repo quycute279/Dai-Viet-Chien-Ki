@@ -113,6 +113,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _army_contract == null or _session == null:
 		return
 
+	if event is InputEventScreenTouch and (event as InputEventScreenTouch).index >= 1:
+		_is_dragging = false
+		queue_redraw()
+		return
+
 	if event.is_action_pressed("cancel") and not event.is_echo():
 		clear_selection()
 		set_touch_mode(TouchMode.SMART)
@@ -170,7 +175,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _finalize_pointer_action(additive: bool) -> void:
 	var drag_dist: float = _drag_start_world.distance_to(_drag_current_world)
-	if drag_dist >= 10.0:
+	if drag_dist >= 28.0:
 		# Drag box selection
 		var new_ids: PackedInt64Array = _selected_ids.duplicate() if additive else PackedInt64Array()
 		var rect: Rect2 = Rect2(_drag_start_world, _drag_current_world - _drag_start_world).abs()
@@ -217,7 +222,7 @@ func _finalize_pointer_action(additive: bool) -> void:
 
 
 func _find_friendly_at(world_pos: Vector2) -> int:
-	var nearby: PackedInt64Array = _army_contract.query_presence(world_pos, 32.0, controlled_team)
+	var nearby: PackedInt64Array = _army_contract.query_presence(world_pos, 56.0, controlled_team)
 	var best_id: int = -1
 	var best_d: float = INF
 	for uid: int in nearby:
@@ -232,7 +237,7 @@ func _find_friendly_at(world_pos: Vector2) -> int:
 
 func _find_enemy_at(world_pos: Vector2) -> int:
 	var enemy_team: GameTypes.TeamID = GameTypes.TeamID.TEAM_B if controlled_team == GameTypes.TeamID.TEAM_A else GameTypes.TeamID.TEAM_A
-	var candidates: PackedInt64Array = _army_contract.query_presence(world_pos, 34.0, enemy_team)
+	var candidates: PackedInt64Array = _army_contract.query_presence(world_pos, 56.0, enemy_team)
 	var best_id: int = -1
 	var best_d: float = INF
 	for uid: int in candidates:

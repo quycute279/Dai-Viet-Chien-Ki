@@ -5,3 +5,11 @@
 # Local verification output; keep script UIDs and source import metadata.
 /.local/
 *.log
+build/
+
+# OS, scratch docs, stray root images & external art kit
+.DS_Store
+*.docx
+/Splash.png*
+/image.png*
+/Dai_Viet_Chien_Ki_Art_Kit_v1.0/
