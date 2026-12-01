@@ -61,7 +61,15 @@ var _enemy_attack_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
 	GameTypes.UnitType.CAVALRY: load("res://assets/runtime/units/sheet_mongol_cavalry_attack_v001.png") as Texture2D,
 }
 var _sheet_mongol_king_attack: Texture2D = load("res://assets/runtime/units/sheet_mongol_king_attack_v001.png") as Texture2D
+var _idle_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
+	GameTypes.UnitType.INFANTRY: load("res://assets/runtime/units/sheet_tran_infantry_idle_v001.png") as Texture2D,
+	GameTypes.UnitType.ARCHER: load("res://assets/runtime/units/sheet_tran_archer_idle_v001.png") as Texture2D,
+}
+var _sheet_king_idle: Texture2D = null
+var _enemy_idle_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {}
+var _sheet_mongol_king_idle: Texture2D = null
 var _anim_time: float = 0.0
+var _idle_time: float = 0.0
 var _attack_anim_timer: float = 0.0
 var _prev_attack_cooldown: float = 0.0
 var _move_grace_timer: float = 0.0
@@ -115,6 +123,7 @@ func setup(
 	facing = Vector2.RIGHT if team == GameTypes.TeamID.TEAM_A else Vector2.LEFT
 	_last_pos = position
 	_is_moving = false
+	_idle_time = float(abs(p_entity_id) % 13) * 0.27
 	queue_redraw()
 
 
@@ -152,6 +161,18 @@ func _process(delta: float) -> void:
 		_is_moving = false
 		_anim_time = 0.0
 		queue_redraw()
+	elif _attack_anim_timer <= 0.0:
+		var has_idle: bool = false
+		if definition != null:
+			if team == GameTypes.TeamID.TEAM_B and ((is_king and _tex_mongol_king != null) or (not is_king and _enemy_unit_textures.has(definition.unit_type))):
+				has_idle = (_sheet_mongol_king_idle != null) if is_king else (_enemy_idle_sheets.has(definition.unit_type) and _enemy_idle_sheets[definition.unit_type] != null)
+			else:
+				has_idle = (_sheet_king_idle != null) if is_king else (_idle_sheets.has(definition.unit_type) and _idle_sheets[definition.unit_type] != null)
+		if has_idle:
+			_idle_time += delta
+			queue_redraw()
+		elif attack_redraw:
+			queue_redraw()
 	elif attack_redraw:
 		queue_redraw()
 
@@ -231,6 +252,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
 		var walk_sheet: Texture2D = (_sheet_mongol_king_walk if is_king else _enemy_walk_sheets.get(definition.unit_type, null)) if use_mongol else (_sheet_king_walk if is_king else _walk_sheets.get(definition.unit_type, null))
 		var attack_sheet: Texture2D = (_sheet_mongol_king_attack if is_king else _enemy_attack_sheets.get(definition.unit_type, null)) if use_mongol else (_sheet_king_attack if is_king else _attack_sheets.get(definition.unit_type, null))
+		var idle_sheet: Texture2D = (_sheet_mongol_king_idle if is_king else _enemy_idle_sheets.get(definition.unit_type, null)) if use_mongol else (_sheet_king_idle if is_king else _idle_sheets.get(definition.unit_type, null))
 		if _attack_anim_timer > 0.0 and attack_sheet != null:
 			var atk_cell: float = 192.0 if (not is_king and definition.unit_type == GameTypes.UnitType.ELEPHANT) else 128.0
 			var atk_idx: int = clampi(int(floorf((0.40 - _attack_anim_timer) * 10.0)), 0, 3)
@@ -247,6 +269,14 @@ func _draw() -> void:
 				walk_sheet,
 				Rect2(-sprite_size * 0.5, top_y, sprite_size, sprite_size),
 				Rect2(float(frame_idx) * cell_px, 0.0, cell_px, cell_px)
+			)
+		elif idle_sheet != null:
+			var idle_cell: float = 192.0 if (not is_king and definition.unit_type == GameTypes.UnitType.ELEPHANT) else 128.0
+			var idle_idx: int = int(floorf(_idle_time * 4.0)) % 4
+			draw_texture_rect_region(
+				idle_sheet,
+				Rect2(-sprite_size * 0.5, top_y, sprite_size, sprite_size),
+				Rect2(float(idle_idx) * idle_cell, 0.0, idle_cell, idle_cell)
 			)
 		else:
 			draw_texture_rect(tex, Rect2(-sprite_size * 0.5, top_y, sprite_size, sprite_size), false)
