@@ -26,7 +26,11 @@ var _unit_textures: Dictionary[GameTypes.UnitType, Texture2D] = {
 	GameTypes.UnitType.SUPPLY: load("res://assets/runtime/units/unit_tran_supply_v001.png") as Texture2D,
 }
 var _tex_king: Texture2D = load("res://assets/runtime/units/unit_tran_king_v001.png") as Texture2D
-var _sheet_infantry_walk: Texture2D = load("res://assets/runtime/units/sheet_tran_infantry_walk_v001.png") as Texture2D
+var _walk_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
+	GameTypes.UnitType.INFANTRY: load("res://assets/runtime/units/sheet_tran_infantry_walk_v001.png") as Texture2D,
+	GameTypes.UnitType.ARCHER: load("res://assets/runtime/units/sheet_tran_archer_walk_v001.png") as Texture2D,
+	GameTypes.UnitType.CAVALRY: load("res://assets/runtime/units/sheet_tran_cavalry_walk_v001.png") as Texture2D,
+}
 var _anim_time: float = 0.0
 var _last_pos: Vector2 = Vector2.ZERO
 var _is_moving: bool = false
@@ -86,7 +90,8 @@ func _process(delta: float) -> void:
 		return
 	var moved: bool = position.distance_squared_to(_last_pos) > 0.25 or order_state == OrderState.MOVE or order_state == OrderState.RETREAT
 	_last_pos = position
-	if moved and not is_king and definition != null and definition.unit_type == GameTypes.UnitType.INFANTRY and _sheet_infantry_walk != null:
+	var has_walk: bool = not is_king and definition != null and _walk_sheets.has(definition.unit_type) and _walk_sheets[definition.unit_type] != null
+	if moved and has_walk:
 		_is_moving = true
 		_anim_time += delta
 		queue_redraw()
@@ -168,10 +173,12 @@ func _draw() -> void:
 		var flip: bool = facing.x < -0.05
 		var top_y: float = -sprite_size + 5.0
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
-		if _is_moving and not is_king and definition.unit_type == GameTypes.UnitType.INFANTRY and _sheet_infantry_walk != null:
-			var frame_idx: int = int(floorf(_anim_time * 8.0)) % 4
+		var walk_sheet: Texture2D = _walk_sheets.get(definition.unit_type, null) if not is_king else null
+		if _is_moving and walk_sheet != null:
+			var fps: float = 10.0 if definition.unit_type == GameTypes.UnitType.CAVALRY else 8.0
+			var frame_idx: int = int(floorf(_anim_time * fps)) % 4
 			draw_texture_rect_region(
-				_sheet_infantry_walk,
+				walk_sheet,
 				Rect2(-sprite_size * 0.5, top_y, sprite_size, sprite_size),
 				Rect2(float(frame_idx * 128), 0.0, 128.0, 128.0)
 			)
