@@ -9,6 +9,9 @@ signal touch_mode_changed(mode: TouchMode)
 
 @export var controlled_team: GameTypes.TeamID = GameTypes.TeamID.TEAM_A
 
+## Finger jitter tolerance in viewport pixels before a touch becomes a map pan.
+const TOUCH_SLOP_PX: float = 36.0
+
 var touch_mode: TouchMode = TouchMode.SMART
 var additive_mode: bool = false
 
@@ -103,6 +106,24 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## Touch is delivered as emulated mouse events (device -1). The InputMap "select" and
+## "context_command" actions only match the physical mouse device, so read raw events.
+func _is_left_press(event: InputEvent) -> bool:
+	return event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and (event as InputEventMouseButton).pressed
+
+
+func _is_left_release(event: InputEvent) -> bool:
+	return event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and not (event as InputEventMouseButton).pressed
+
+
+func _is_right_press(event: InputEvent) -> bool:
+	return event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT and (event as InputEventMouseButton).pressed
+
+
+func _event_world_pos(event: InputEvent) -> Vector2:
+	return (make_input_local(event) as InputEventMouse).position
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _army_contract == null or _session == null:
 		return
@@ -125,8 +146,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 
-	if event.is_action_pressed("select"):
-		var world_pos: Vector2 = get_global_mouse_position()
+	if _is_left_press(event):
+		var press_screen: Vector2 = (event as InputEventMouse).position
+		var world_pos: Vector2 = _event_world_pos(event)
 		if touch_mode == TouchMode.MOVE:
 			issue_order_to_selection(GameTypes.CommandType.MOVE, world_pos, -1)
 			set_touch_mode(TouchMode.SMART)
@@ -140,12 +162,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 		_is_pointer_down = true
-		_is_touch_input = (event.device == -1) or (OS.get_name() == "iOS" or OS.get_name() == "Android")
+		_is_touch_input = (event.device == InputEvent.DEVICE_ID_EMULATION) or (OS.get_name() == "iOS" or OS.get_name() == "Android")
 		_is_box_dragging = false
 		_is_panning = false
 		_drag_start_world = world_pos
 		_drag_current_world = world_pos
-		_drag_start_screen = get_viewport().get_mouse_position()
+		_drag_start_screen = press_screen
 		_last_screen_pos = _drag_start_screen
 		_lasso_points = PackedVector2Array([world_pos])
 		queue_redraw()
@@ -155,7 +177,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and _is_pointer_down:
 		var mm: InputEventMouseMotion = event as InputEventMouseMotion
 		var cur_screen: Vector2 = mm.position
-		var cur_world: Vector2 = get_global_mouse_position()
+		var cur_world: Vector2 = _event_world_pos(event)
 		_drag_current_world = cur_world
 
 		if touch_mode == TouchMode.LASSO:
@@ -164,10 +186,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			queue_redraw()
 		elif _is_touch_input:
 			# Mobile default: 1-finger drag pans the map
-			if _drag_start_screen.distance_to(cur_screen) >= 14.0 or _is_panning:
+			if _drag_start_screen.distance_to(cur_screen) >= TOUCH_SLOP_PX or _is_panning:
+				var pan_delta: Vector2 = cur_screen - _last_screen_pos
+				if not _is_panning:
+					pan_delta = cur_screen - _drag_start_screen
 				_is_panning = true
 				if _camera_controller != null:
-					_camera_controller.pan_by_screen_delta(cur_screen - _last_screen_pos)
+					_camera_controller.pan_by_screen_delta(pan_delta)
 		else:
 			# PC default: left-drag draws box selection
 			if _drag_start_screen.distance_to(cur_screen) >= 8.0:
@@ -177,9 +202,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_last_screen_pos = cur_screen
 		return
 
-	if event.is_action_released("select") and _is_pointer_down:
-		_drag_current_world = get_global_mouse_position()
-		var cur_screen: Vector2 = get_viewport().get_mouse_position()
+	if _is_left_release(event) and _is_pointer_down:
+		_drag_current_world = _event_world_pos(event)
+		var cur_screen: Vector2 = (event as InputEventMouse).position
 		var was_panning: bool = _is_panning
 		var was_box: bool = _is_box_dragging
 		var additive: bool = additive_mode or Input.is_action_pressed("additive_selection")
@@ -212,8 +237,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	if event.is_action_pressed("context_command"):
-		var world_pos: Vector2 = get_global_mouse_position()
+	if _is_right_press(event):
+		var world_pos: Vector2 = _event_world_pos(event)
 		var enemy_id: int = _find_enemy_at(world_pos)
 		if enemy_id >= 0:
 			issue_order_to_selection(GameTypes.CommandType.ATTACK, world_pos, enemy_id)
@@ -224,11 +249,25 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _handle_tap(world_pos: Vector2, screen_pos: Vector2, additive: bool) -> void:
 	var now_s: float = float(Time.get_ticks_msec()) * 0.001
-	var is_double_tap: bool = (now_s - _last_tap_time) <= 0.42 and _last_tap_screen.distance_to(screen_pos) <= 56.0
+	var is_double_tap: bool = (now_s - _last_tap_time) <= 0.50 and _last_tap_screen.distance_to(screen_pos) <= 84.0
 	_last_tap_time = now_s
 	_last_tap_screen = screen_pos
 
-	# Double-tap anywhere on map/enemy -> Move/Attack selected units there!
+	var friendly_id: int = _find_friendly_at(world_pos)
+
+	# Double-tap on a friendly unit -> select whole nearby friendly squad!
+	if is_double_tap and friendly_id >= 0:
+		var cluster: PackedInt64Array = _army_contract.query_presence(world_pos, 260.0, controlled_team)
+		var valid: PackedInt64Array = _selected_ids.duplicate() if additive else PackedInt64Array()
+		for uid: int in cluster:
+			var v: UnitView = _army_contract.get_unit(uid)
+			if v != null and v.alive and not valid.has(uid):
+				valid.append(uid)
+		_set_selection(valid)
+		_last_tap_time = -10.0
+		return
+
+	# Double-tap anywhere on ground/enemy -> Move/Attack selected units there!
 	if is_double_tap and not _selected_ids.is_empty() and _session.state == GameTypes.MatchState.PLAYING:
 		var enemy_id: int = _find_enemy_at(world_pos)
 		if enemy_id >= 0:
@@ -239,7 +278,6 @@ func _handle_tap(world_pos: Vector2, screen_pos: Vector2, additive: bool) -> voi
 		return
 
 	# Single tap on friendly unit -> select it
-	var friendly_id: int = _find_friendly_at(world_pos)
 	if friendly_id >= 0:
 		var new_ids: PackedInt64Array = _selected_ids.duplicate() if additive else PackedInt64Array()
 		if not new_ids.has(friendly_id):
@@ -273,7 +311,7 @@ func _finalize_box_selection(additive: bool) -> void:
 
 
 func _finalize_lasso(additive: bool) -> void:
-	if _lasso_points.size() < 3:
+	if _lasso_points.size() < 2:
 		_handle_tap(_drag_current_world, _last_screen_pos, additive)
 		return
 	var min_p: Vector2 = _lasso_points[0]
@@ -282,15 +320,28 @@ func _finalize_lasso(additive: bool) -> void:
 		min_p = min_p.min(p)
 		max_p = max_p.max(p)
 	var center: Vector2 = (min_p + max_p) * 0.5
-	var radius: float = min_p.distance_to(max_p) * 0.5 + 32.0
+	var radius: float = min_p.distance_to(max_p) * 0.5 + 48.0
 	var candidates: PackedInt64Array = _army_contract.query_presence(center, radius, controlled_team)
 	var new_ids: PackedInt64Array = _selected_ids.duplicate() if additive else PackedInt64Array()
 	for uid: int in candidates:
 		var view: UnitView = _army_contract.get_unit(uid)
-		if view != null and view.alive and Geometry2D.is_point_in_polygon(view.position, _lasso_points):
-			if not new_ids.has(uid):
-				new_ids.append(uid)
+		if view == null or not view.alive:
+			continue
+		var picked: bool = _lasso_points.size() >= 3 and Geometry2D.is_point_in_polygon(view.position, _lasso_points)
+		if not picked:
+			picked = _is_near_polyline(view.position, _lasso_points, 40.0)
+		if picked and not new_ids.has(uid):
+			new_ids.append(uid)
 	_set_selection(new_ids)
+
+
+func _is_near_polyline(pt: Vector2, pts: PackedVector2Array, max_dist: float) -> bool:
+	var max_sq: float = max_dist * max_dist
+	for i: int in range(pts.size() - 1):
+		var closest: Vector2 = Geometry2D.get_closest_point_to_segment(pt, pts[i], pts[i + 1])
+		if pt.distance_squared_to(closest) <= max_sq:
+			return true
+	return false
 
 
 func _find_friendly_at(world_pos: Vector2) -> int:
