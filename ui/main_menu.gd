@@ -39,7 +39,7 @@ func _build_ui() -> void:
 		art_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		art_bg.texture = key_tex
 		art_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		art_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		art_bg.modulate = Color(1.0, 1.0, 1.0, 0.28)
 		add_child(art_bg)
 

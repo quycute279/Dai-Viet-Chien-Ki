@@ -3,7 +3,7 @@ extends Node
 ## Drives Camera2D with WASD, mouse wheel, trackpad/mobile pinch-to-zoom, and virtual pan controls.
 
 @export var pan_speed: float = 900.0
-@export var min_zoom: float = 0.45
+@export var min_zoom: float = 0.60
 @export var max_zoom: float = 1.6
 @export var zoom_step: float = 0.1
 @export var map_bounds: Rect2 = Rect2(Vector2.ZERO, TerrainMap.MAP_SIZE)
@@ -17,8 +17,20 @@ var _last_pinch_dist: float = 0.0
 func setup(p_camera: Camera2D) -> void:
 	_camera = p_camera
 	if _camera != null:
-		_camera.zoom = Vector2(0.8, 0.8)
+		var z: float = clampf(0.85, _effective_min_zoom(), max_zoom)
+		_camera.zoom = Vector2(z, z)
 		_clamp_camera()
+		var vp: Viewport = _camera.get_viewport()
+		if vp != null and not vp.size_changed.is_connected(_on_viewport_size_changed):
+			vp.size_changed.connect(_on_viewport_size_changed)
+
+
+func _on_viewport_size_changed() -> void:
+	if _camera == null:
+		return
+	var z: float = clampf(_camera.zoom.x, _effective_min_zoom(), max_zoom)
+	_camera.zoom = Vector2(z, z)
+	_clamp_camera()
 
 
 func set_virtual_pan(dir: Vector2) -> void:
@@ -28,9 +40,19 @@ func set_virtual_pan(dir: Vector2) -> void:
 func zoom_by(delta_zoom: float) -> void:
 	if _camera == null:
 		return
-	var z: float = clampf(_camera.zoom.x + delta_zoom, min_zoom, max_zoom)
+	var z: float = clampf(_camera.zoom.x + delta_zoom, _effective_min_zoom(), max_zoom)
 	_camera.zoom = Vector2(z, z)
 	_clamp_camera()
+
+
+func _effective_min_zoom() -> float:
+	var floor_zoom: float = min_zoom
+	if _camera != null:
+		var vp: Viewport = _camera.get_viewport()
+		if vp != null and map_bounds.size.x > 0.0 and map_bounds.size.y > 0.0:
+			var vp_size: Vector2 = vp.get_visible_rect().size
+			floor_zoom = maxf(floor_zoom, maxf(vp_size.x / map_bounds.size.x, vp_size.y / map_bounds.size.y))
+	return minf(floor_zoom, max_zoom)
 
 
 func focus_on(world_pos: Vector2) -> void:
