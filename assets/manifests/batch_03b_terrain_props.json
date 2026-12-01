@@ -1,0 +1,32 @@
+{
+  "batch": "batch_03b_terrain_props",
+  "status": "approved",
+  "historical_status": "verified",
+  "period": "13th century",
+  "faction": "dai_viet",
+  "historical_sources": [
+    "Timber plank military bridge with rope lashings, northern Vietnamese broad-leaf & bamboo forest cluster, and limestone karst highland ridge."
+  ],
+  "visual_references": [
+    "sample_terrain_plains_grass_v001.png",
+    "COLOR_PALETTE.json"
+  ],
+  "assets": [
+    {
+      "id": "prop_bridge_wood_v001",
+      "runtime_paths": ["res://assets/runtime/terrain/prop_bridge_wood_v001.png"],
+      "size_px": [240, 89]
+    },
+    {
+      "id": "prop_forest_cluster_v001",
+      "runtime_paths": ["res://assets/runtime/terrain/prop_forest_cluster_v001.png"],
+      "size_px": [220, 196]
+    },
+    {
+      "id": "prop_highlands_ridge_v001",
+      "runtime_paths": ["res://assets/runtime/terrain/prop_highlands_ridge_v001.png"],
+      "size_px": [280, 268]
+    }
+  ],
+  "reviewer": "user_approved_in_chat"
+}
