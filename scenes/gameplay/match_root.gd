@@ -44,6 +44,8 @@ func _ready() -> void:
 
 	_settings.load_settings()
 	_settings.apply_display_settings()
+	if OS.get_name() == "iOS" or OS.get_name() == "Android":
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
 
 	# Keep DebugPanel accessible for tests/debug toggle, hidden by default in game
 	var debug_panel: PanelContainer = _ui_layer.get_node_or_null("DebugPanel") as PanelContainer
