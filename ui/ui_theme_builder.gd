@@ -40,38 +40,29 @@ static func get_theme() -> Theme:
 		var panel_sb: StyleBoxTexture = _make_9slice(panel_tex, 26, 25, 26, 25, 22, 20, 22, 20)
 		t.set_stylebox("panel", "PanelContainer", panel_sb)
 
-	# Standard Menu/Modal Button (152x56, straight border 10px, corner gusset 17px)
-	var sec_norm: Texture2D = load("res://assets/runtime/ui/ui_button_secondary_normal_v001.png") as Texture2D
-	var sec_hov: Texture2D = load("res://assets/runtime/ui/ui_button_secondary_hover_v001.png") as Texture2D
-	var sec_prs: Texture2D = load("res://assets/runtime/ui/ui_button_secondary_pressed_v001.png") as Texture2D
-	var sec_dis: Texture2D = load("res://assets/runtime/ui/ui_button_secondary_disabled_v001.png") as Texture2D
-	if sec_norm != null:
-		t.set_stylebox("normal", "Button", _make_9slice(sec_norm, 18, 17, 18, 17, 22, 11, 22, 11))
-		t.set_stylebox("hover", "Button", _make_9slice(sec_hov if sec_hov != null else sec_norm, 18, 17, 18, 17, 22, 11, 22, 11))
-		t.set_stylebox("pressed", "Button", _make_9slice(sec_prs if sec_prs != null else sec_norm, 18, 17, 18, 17, 22, 12, 22, 10))
-		t.set_stylebox("disabled", "Button", _make_9slice(sec_dis if sec_dis != null else sec_norm, 18, 17, 18, 17, 22, 11, 22, 11))
-		t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	# Standard Menu/Modal Button: crisp vector-clean lacquer & antique bronze (no muddy raster scaling)
+	var btn_sec: Dictionary = _make_button_states(false, false)
+	for state_key: String in btn_sec.keys():
+		t.set_stylebox(state_key, "Button", btn_sec[state_key])
+	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 
 	t.set_color("font_color", "Button", IVORY)
 	t.set_color("font_hover_color", "Button", Color(1.0, 0.96, 0.85, 1.0))
 	t.set_color("font_pressed_color", "Button", OCHRE)
-	t.set_color("font_disabled_color", "Button", Color(0.60, 0.60, 0.58, 0.8))
+	t.set_color("font_disabled_color", "Button", Color(0.60, 0.60, 0.58, 0.72))
 	t.set_color("font_outline_color", "Button", SHADOW)
-	t.set_constant("outline_size", "Button", 3)
+	t.set_constant("outline_size", "Button", 2)
 
-	# OptionButton: use compact 38px 9-slice with arrow_margin so dropdown arrow sits cleanly inside rim
-	_ensure_hud_styles()
-	if not _hud_secondary_styles.is_empty():
-		var ob_norm: Texture2D = load("res://assets/runtime/ui/ui_button_hud_secondary_normal_v001.png") as Texture2D
-		var ob_hov: Texture2D = load("res://assets/runtime/ui/ui_button_hud_secondary_hover_v001.png") as Texture2D
-		var ob_prs: Texture2D = load("res://assets/runtime/ui/ui_button_hud_secondary_pressed_v001.png") as Texture2D
-		t.set_stylebox("normal", "OptionButton", _make_9slice(ob_norm, 12, 12, 12, 12, 18, 8, 36, 8))
-		t.set_stylebox("hover", "OptionButton", _make_9slice(ob_hov if ob_hov != null else ob_norm, 12, 12, 12, 12, 18, 8, 36, 8))
-		t.set_stylebox("pressed", "OptionButton", _make_9slice(ob_prs if ob_prs != null else ob_norm, 12, 12, 12, 12, 18, 9, 36, 7))
-		t.set_stylebox("focus", "OptionButton", StyleBoxEmpty.new())
-		t.set_constant("arrow_margin", "OptionButton", 16)
-		t.set_color("font_color", "OptionButton", IVORY)
-		t.set_color("font_hover_color", "OptionButton", Color(1.0, 0.96, 0.85, 1.0))
+	# OptionButton: crisp lacquer style with extra right padding for dropdown arrow
+	var ob_sec: Dictionary = _make_button_states(false, true, 16, 8, 34, 8)
+	for state_key: String in ob_sec.keys():
+		t.set_stylebox(state_key, "OptionButton", ob_sec[state_key])
+	t.set_stylebox("focus", "OptionButton", StyleBoxEmpty.new())
+	t.set_constant("arrow_margin", "OptionButton", 14)
+	t.set_color("font_color", "OptionButton", IVORY)
+	t.set_color("font_hover_color", "OptionButton", Color(1.0, 0.96, 0.85, 1.0))
+	t.set_color("font_outline_color", "OptionButton", SHADOW)
+	t.set_constant("outline_size", "OptionButton", 2)
 
 	# PopupMenu (OptionButton dropdown list) matching indigo/ochre palette
 	var pm_panel: StyleBoxFlat = StyleBoxFlat.new()
@@ -136,15 +127,7 @@ static func get_theme() -> Theme:
 
 static func apply_primary_button(btn: Button) -> void:
 	if _primary_styles.is_empty():
-		var pri_norm: Texture2D = load("res://assets/runtime/ui/ui_button_primary_normal_v001.png") as Texture2D
-		var pri_hov: Texture2D = load("res://assets/runtime/ui/ui_button_primary_hover_v001.png") as Texture2D
-		var pri_prs: Texture2D = load("res://assets/runtime/ui/ui_button_primary_pressed_v001.png") as Texture2D
-		var pri_dis: Texture2D = load("res://assets/runtime/ui/ui_button_primary_disabled_v001.png") as Texture2D
-		if pri_norm != null:
-			_primary_styles["normal"] = _make_9slice(pri_norm, 18, 17, 18, 17, 22, 11, 22, 11)
-			_primary_styles["hover"] = _make_9slice(pri_hov if pri_hov != null else pri_norm, 18, 17, 18, 17, 22, 11, 22, 11)
-			_primary_styles["pressed"] = _make_9slice(pri_prs if pri_prs != null else pri_norm, 18, 17, 18, 17, 22, 12, 22, 10)
-			_primary_styles["disabled"] = _make_9slice(pri_dis if pri_dis != null else pri_norm, 18, 17, 18, 17, 22, 11, 22, 11)
+		_primary_styles = _make_button_states(true, false)
 	for state_key: String in _primary_styles.keys():
 		btn.add_theme_stylebox_override(state_key, _primary_styles[state_key])
 
@@ -172,25 +155,69 @@ static func apply_hud_panel(panel: PanelContainer) -> void:
 
 static func _ensure_hud_styles() -> void:
 	if _hud_secondary_styles.is_empty():
-		var s_norm: Texture2D = load("res://assets/runtime/ui/ui_button_hud_secondary_normal_v001.png") as Texture2D
-		var s_hov: Texture2D = load("res://assets/runtime/ui/ui_button_hud_secondary_hover_v001.png") as Texture2D
-		var s_prs: Texture2D = load("res://assets/runtime/ui/ui_button_hud_secondary_pressed_v001.png") as Texture2D
-		var s_dis: Texture2D = load("res://assets/runtime/ui/ui_button_hud_secondary_disabled_v001.png") as Texture2D
-		if s_norm != null:
-			_hud_secondary_styles["normal"] = _make_9slice(s_norm, 12, 12, 12, 12, 11, 7, 11, 7)
-			_hud_secondary_styles["hover"] = _make_9slice(s_hov if s_hov != null else s_norm, 12, 12, 12, 12, 11, 7, 11, 7)
-			_hud_secondary_styles["pressed"] = _make_9slice(s_prs if s_prs != null else s_norm, 12, 12, 12, 12, 11, 8, 11, 6)
-			_hud_secondary_styles["disabled"] = _make_9slice(s_dis if s_dis != null else s_norm, 12, 12, 12, 12, 11, 7, 11, 7)
+		_hud_secondary_styles = _make_button_states(false, true)
 	if _hud_primary_styles.is_empty():
-		var p_norm: Texture2D = load("res://assets/runtime/ui/ui_button_hud_primary_normal_v001.png") as Texture2D
-		var p_hov: Texture2D = load("res://assets/runtime/ui/ui_button_hud_primary_hover_v001.png") as Texture2D
-		var p_prs: Texture2D = load("res://assets/runtime/ui/ui_button_hud_primary_pressed_v001.png") as Texture2D
-		var p_dis: Texture2D = load("res://assets/runtime/ui/ui_button_hud_primary_disabled_v001.png") as Texture2D
-		if p_norm != null:
-			_hud_primary_styles["normal"] = _make_9slice(p_norm, 12, 12, 12, 12, 11, 7, 11, 7)
-			_hud_primary_styles["hover"] = _make_9slice(p_hov if p_hov != null else p_norm, 12, 12, 12, 12, 11, 7, 11, 7)
-			_hud_primary_styles["pressed"] = _make_9slice(p_prs if p_prs != null else p_norm, 12, 12, 12, 12, 11, 8, 11, 6)
-			_hud_primary_styles["disabled"] = _make_9slice(p_dis if p_dis != null else p_norm, 12, 12, 12, 12, 11, 7, 11, 7)
+		_hud_primary_styles = _make_button_states(true, true)
+
+
+static func _make_button_states(
+	is_primary: bool,
+	is_compact: bool,
+	cl: int = -1,
+	ct: int = -1,
+	cr: int = -1,
+	cb: int = -1
+) -> Dictionary:
+	var pad_x: int = 11 if is_compact else 20
+	var pad_y: int = 6 if is_compact else 10
+	var ml: int = cl if cl >= 0 else pad_x
+	var mt: int = ct if ct >= 0 else pad_y
+	var mr: int = cr if cr >= 0 else pad_x
+	var mb: int = cb if cb >= 0 else pad_y
+	var border_w: int = 1 if is_compact else 2
+	var radius: int = 3 if is_compact else 4
+
+	var bg_norm: Color = Color(0.45, 0.11, 0.10, 0.96) if is_primary else Color(0.082, 0.122, 0.165, 0.94)
+	var bg_hov: Color = Color(0.56, 0.15, 0.13, 0.98) if is_primary else Color(0.130, 0.190, 0.250, 0.98)
+	var bg_prs: Color = Color(0.35, 0.08, 0.08, 0.98) if is_primary else Color(0.058, 0.088, 0.120, 0.98)
+	var bg_dis: Color = Color(0.22, 0.10, 0.10, 0.65) if is_primary else Color(0.065, 0.085, 0.105, 0.65)
+
+	var bd_norm: Color = Color(0.84, 0.68, 0.35, 0.95) if is_primary else Color(0.68, 0.54, 0.28, 0.85)
+	var bd_hov: Color = Color(0.97, 0.84, 0.50, 1.0)
+	var bd_prs: Color = Color(0.95, 0.80, 0.44, 1.0)
+	var bd_dis: Color = Color(0.42, 0.36, 0.24, 0.45)
+
+	return {
+		"normal": _make_flat_button(bg_norm, bd_norm, border_w, radius, ml, mt, mr, mb),
+		"hover": _make_flat_button(bg_hov, bd_hov, border_w, radius, ml, mt, mr, mb),
+		"pressed": _make_flat_button(bg_prs, bd_prs, border_w, radius, ml, mt + 1, mr, maxi(1, mb - 1)),
+		"disabled": _make_flat_button(bg_dis, bd_dis, border_w, radius, ml, mt, mr, mb),
+	}
+
+
+static func _make_flat_button(
+	bg: Color,
+	border: Color,
+	border_w: int,
+	radius: int,
+	cl: int,
+	ct: int,
+	cr: int,
+	cb: int
+) -> StyleBoxFlat:
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(border_w)
+	sb.set_corner_radius_all(radius)
+	sb.shadow_color = Color(0.02, 0.03, 0.04, 0.55)
+	sb.shadow_size = 2
+	sb.shadow_offset = Vector2(0.0, 1.0)
+	sb.content_margin_left = float(cl)
+	sb.content_margin_top = float(ct)
+	sb.content_margin_right = float(cr)
+	sb.content_margin_bottom = float(cb)
+	return sb
 
 
 static func _make_9slice(

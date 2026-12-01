@@ -1,0 +1,46 @@
+{
+  "batch": "11B+11C",
+  "title": "Terrain Enrichment, Animated River Flow & Camp Braziers",
+  "status": "needs_review",
+  "assets": [
+    {
+      "path": "res://assets/runtime/terrain/terrain_plains_grass_v002.png",
+      "kind": "terrain_tile",
+      "dimensions": "128x128"
+    },
+    {
+      "path": "res://assets/runtime/terrain/terrain_plains_grass_v003.png",
+      "kind": "terrain_tile",
+      "dimensions": "128x128"
+    },
+    {
+      "path": "res://assets/runtime/terrain/terrain_river_water_sheet_v001.png",
+      "kind": "animated_sheet",
+      "frames": 4,
+      "frame_size": "192x256",
+      "dimensions": "768x256"
+    },
+    {
+      "path": "res://assets/runtime/terrain/prop_riverbank_reeds_v001.png",
+      "kind": "terrain_prop",
+      "dimensions": "96x96"
+    },
+    {
+      "path": "res://assets/runtime/terrain/prop_rice_paddy_v001.png",
+      "kind": "terrain_prop",
+      "dimensions": "160x120"
+    },
+    {
+      "path": "res://assets/runtime/terrain/prop_bamboo_clump_v001.png",
+      "kind": "terrain_prop",
+      "dimensions": "128x128"
+    },
+    {
+      "path": "res://assets/runtime/fx/fx_campfire_v001.png",
+      "kind": "animated_sheet",
+      "frames": 4,
+      "frame_size": "64x64",
+      "dimensions": "256x64"
+    }
+  ]
+}
