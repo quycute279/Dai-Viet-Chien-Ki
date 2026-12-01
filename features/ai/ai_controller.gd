@@ -78,26 +78,37 @@ func _try_recruit() -> void:
 
 
 func _command_idle_units() -> void:
-	var idle_ids: PackedInt64Array = PackedInt64Array()
-	var center: Vector2 = Vector2.ZERO
+	var idle_units: Array[UnitEntity] = []
 	for unit: UnitEntity in _army_manager.get_all_living_units():
 		if unit.team != controlled_team or unit.is_king:
 			continue
 		if unit.definition != null and unit.definition.unit_type == GameTypes.UnitType.SUPPLY:
 			continue
 		if unit.order_state == UnitEntity.OrderState.IDLE:
-			idle_ids.append(unit.entity_id)
-			center += unit.position
+			idle_units.append(unit)
 
-	if idle_ids.size() >= 2:
-		center /= float(idle_ids.size())
-		var target_pos: Vector2 = _pick_target(center)
-		var cmd: GameCommand = GameCommand.new()
-		cmd.command_type = GameTypes.CommandType.ATTACK
-		cmd.issuing_team = controlled_team
-		cmd.recipient_ids = idle_ids
-		cmd.target_position = target_pos
-		_army_manager.submit_command(cmd)
+	if idle_units.size() >= 2:
+		# Dispatch squads of up to 4 units across different uncaptured camps
+		var squad_size: int = mini(4, maxi(2, idle_units.size() / 2)) if idle_units.size() >= 6 else idle_units.size()
+		var idx: int = 0
+		var camp_offset: int = 0
+		while idx < idle_units.size():
+			var end_idx: int = mini(idx + squad_size, idle_units.size())
+			var squad_ids: PackedInt64Array = PackedInt64Array()
+			var center: Vector2 = Vector2.ZERO
+			for j: int in range(idx, end_idx):
+				squad_ids.append(idle_units[j].entity_id)
+				center += idle_units[j].position
+			center /= float(squad_ids.size())
+			var target_pos: Vector2 = _pick_target(center, camp_offset)
+			var cmd: GameCommand = GameCommand.new()
+			cmd.command_type = GameTypes.CommandType.ATTACK
+			cmd.issuing_team = controlled_team
+			cmd.recipient_ids = squad_ids
+			cmd.target_position = target_pos
+			_army_manager.submit_command(cmd)
+			idx = end_idx
+			camp_offset += 1
 
 	_command_supply_and_king()
 
@@ -146,24 +157,41 @@ func _command_supply_and_king() -> void:
 		_army_manager.submit_command(kcmd)
 
 
-func _pick_target(from_pos: Vector2) -> Vector2:
+func _pick_target(from_pos: Vector2, rank_skip: int = 0) -> Vector2:
+	# 1. Engage nearby visible/close enemies first if within 360px
+	var enemy_team: GameTypes.TeamID = GameTypes.TeamID.TEAM_A if controlled_team == GameTypes.TeamID.TEAM_B else GameTypes.TeamID.TEAM_B
+	var nearest_enemy_pos: Vector2 = Vector2.ZERO
+	var nearest_enemy_d: float = 360.0 * 360.0
+	for u: UnitEntity in _army_manager.get_all_living_units():
+		if u.team == enemy_team and u.alive:
+			var d: float = from_pos.distance_squared_to(u.position)
+			if d < nearest_enemy_d:
+				nearest_enemy_d = d
+				nearest_enemy_pos = u.position
+	if nearest_enemy_d < 360.0 * 360.0:
+		return nearest_enemy_pos
+
+	# 2. Sweep all unowned/enemy camps sorted by distance (spread squads across camps)
 	var camps: Array[BuildingView] = _world_manager.query_buildings(GameTypes.TeamID.NONE, GameTypes.BuildingType.CAMP)
-	var best_pos: Vector2 = Vector2(260.0, 1080.0)
-	var best_d: float = INF
+	var candidates: Array[Dictionary] = []
 	for c: BuildingView in camps:
 		if c.owner != controlled_team:
-			var d: float = from_pos.distance_squared_to(c.position)
-			if d < best_d:
-				best_d = d
-				best_pos = c.position
-	if best_d < INF:
-		return best_pos
+			candidates.append({"pos": c.position, "d": from_pos.distance_squared_to(c.position)})
+	if not candidates.is_empty():
+		candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["d"]) < float(b["d"]))
+		var chosen: Vector2 = candidates[mini(rank_skip, candidates.size() - 1)]["pos"]
+		var approach: Vector2 = (from_pos - chosen).normalized()
+		if approach.length_squared() < 0.01:
+			approach = Vector2.RIGHT
+		return chosen + approach * 64.0
 
-	var enemy_team: GameTypes.TeamID = GameTypes.TeamID.TEAM_A if controlled_team == GameTypes.TeamID.TEAM_B else GameTypes.TeamID.TEAM_B
+	# 3. Once all camps are captured, march on enemy Capital
 	var enemy_caps: Array[BuildingView] = _world_manager.query_buildings(enemy_team, GameTypes.BuildingType.CAPITAL)
 	if not enemy_caps.is_empty():
-		return enemy_caps[0].position
-	return best_pos
+		var cap_pos: Vector2 = enemy_caps[0].position
+		var approach_cap: Vector2 = (from_pos - cap_pos).normalized()
+		return cap_pos + approach_cap * 88.0
+	return Vector2(260.0, 1080.0)
 
 
 func _on_session_reset() -> void:

@@ -34,6 +34,7 @@ func _physics_process(delta: float) -> void:
 	for unit: UnitEntity in units:
 		_process_unit_movement(unit, delta)
 	_apply_separation(units, delta)
+	_apply_building_collision(units)
 	queue_redraw()
 
 
@@ -58,8 +59,10 @@ func _process_unit_movement(unit: UnitEntity, delta: float) -> void:
 			unit.target_entity_id = -1
 
 	if unit.path.is_empty() or unit.path_index >= unit.path.size():
-		if unit.order_state == UnitEntity.OrderState.MOVE or unit.order_state == UnitEntity.OrderState.RETREAT:
+		if unit.order_state == UnitEntity.OrderState.MOVE or unit.order_state == UnitEntity.OrderState.RETREAT or (unit.order_state == UnitEntity.OrderState.ATTACK and unit.target_entity_id < 0):
 			unit.order_state = UnitEntity.OrderState.IDLE
+			unit.path = PackedVector2Array()
+			unit.path_index = 0
 		return
 
 	var speed_px: float = _compute_speed_pixels(unit)
@@ -87,7 +90,7 @@ func _process_unit_movement(unit: UnitEntity, delta: float) -> void:
 			remaining_step = 0.0
 
 	if unit.path_index >= unit.path.size():
-		if unit.order_state == UnitEntity.OrderState.MOVE or unit.order_state == UnitEntity.OrderState.RETREAT:
+		if unit.order_state == UnitEntity.OrderState.MOVE or unit.order_state == UnitEntity.OrderState.RETREAT or (unit.order_state == UnitEntity.OrderState.ATTACK and unit.target_entity_id < 0):
 			unit.order_state = UnitEntity.OrderState.IDLE
 			unit.path = PackedVector2Array()
 			unit.path_index = 0
@@ -125,6 +128,34 @@ func _apply_separation(units: Array[UnitEntity], delta: float) -> void:
 				a.position = next_a
 			if _world == null or _world.is_navigable(next_b, b.definition.unit_type):
 				b.position = next_b
+
+
+func _apply_building_collision(units: Array[UnitEntity]) -> void:
+	if _world == null or units.is_empty():
+		return
+	var capitals: Array[BuildingView] = _world.query_buildings(GameTypes.TeamID.NONE, GameTypes.BuildingType.CAPITAL)
+	var camps: Array[BuildingView] = _world.query_buildings(GameTypes.TeamID.NONE, GameTypes.BuildingType.CAMP)
+	for unit: UnitEntity in units:
+		if not unit.alive or unit.definition == null:
+			continue
+		var r: float = unit.get_radius()
+		for cap: BuildingView in capitals:
+			_push_out_of_ellipse(unit, cap.position, 76.0 + r, 54.0 + r)
+		for camp: BuildingView in camps:
+			_push_out_of_ellipse(unit, camp.position, 48.0 + r, 36.0 + r)
+
+
+func _push_out_of_ellipse(unit: UnitEntity, center: Vector2, rx: float, ry: float) -> void:
+	var d: Vector2 = unit.position - center
+	var nx: float = d.x / rx
+	var ny: float = d.y / ry
+	var norm_sq: float = nx * nx + ny * ny
+	if norm_sq >= 1.0:
+		return
+	var out_dir: Vector2 = Vector2(nx, ny).normalized() if norm_sq > 0.0001 else Vector2.LEFT
+	var target_pos: Vector2 = center + Vector2(out_dir.x * rx, out_dir.y * ry)
+	if _world == null or _world.is_navigable(target_pos, unit.definition.unit_type):
+		unit.position = target_pos
 
 
 func _draw() -> void:

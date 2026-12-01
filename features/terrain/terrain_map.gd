@@ -41,8 +41,41 @@ func _init() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_astar.region = Rect2i(0, 0, int(MAP_SIZE.x / CELL_SIZE), int(MAP_SIZE.y / CELL_SIZE))
 	_astar.cell_size = Vector2(CELL_SIZE, CELL_SIZE)
-	_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_AT_LEAST_ONE_WALKABLE
+	_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_astar.update()
+
+
+func set_blocked_footprints(rects: Array[Rect2]) -> void:
+	_astar.fill_solid_region(Rect2i(Vector2i.ZERO, _astar.region.size), false)
+	for rect: Rect2 in rects:
+		var x0: int = clampi(int(floorf(rect.position.x / CELL_SIZE)), 0, _astar.region.size.x - 1)
+		var y0: int = clampi(int(floorf(rect.position.y / CELL_SIZE)), 0, _astar.region.size.y - 1)
+		var x1: int = clampi(int(floorf(rect.end.x / CELL_SIZE)), 0, _astar.region.size.x - 1)
+		var y1: int = clampi(int(floorf(rect.end.y / CELL_SIZE)), 0, _astar.region.size.y - 1)
+		for cy: int in range(y0, y1 + 1):
+			for cx: int in range(x0, x1 + 1):
+				_astar.set_point_solid(Vector2i(cx, cy), true)
+
+
+func _nearest_walkable_cell(cell: Vector2i) -> Vector2i:
+	if not _astar.is_point_solid(cell):
+		return cell
+	var best: Vector2i = cell
+	var best_d: float = INF
+	for r: int in range(1, 4):
+		for dy: int in range(-r, r + 1):
+			for dx: int in range(-r, r + 1):
+				var nx: int = clampi(cell.x + dx, 0, _astar.region.size.x - 1)
+				var ny: int = clampi(cell.y + dy, 0, _astar.region.size.y - 1)
+				var c: Vector2i = Vector2i(nx, ny)
+				if not _astar.is_point_solid(c):
+					var d: float = float(dx * dx + dy * dy)
+					if d < best_d:
+						best_d = d
+						best = c
+		if best_d < INF:
+			return best
+	return cell
 
 
 func get_map_rect() -> Rect2:
@@ -73,10 +106,12 @@ func find_path(from: Vector2, to: Vector2, unit_type: GameTypes.UnitType) -> Pac
 		return PackedVector2Array()
 	if from.distance_squared_to(to) <= 4.0:
 		return PackedVector2Array([to])
-	var start_cell: Vector2i = _world_to_cell(from)
-	var end_cell: Vector2i = _world_to_cell(to)
+	var start_cell: Vector2i = _nearest_walkable_cell(_world_to_cell(from))
+	var raw_end: Vector2i = _world_to_cell(to)
+	var end_cell: Vector2i = _nearest_walkable_cell(raw_end)
+	var final_to: Vector2 = to if end_cell == raw_end else (Vector2(end_cell) * CELL_SIZE + Vector2(CELL_SIZE * 0.5, CELL_SIZE * 0.5))
 	if start_cell == end_cell:
-		return PackedVector2Array([from, to])
+		return PackedVector2Array([from, final_to])
 	var grid_path: PackedVector2Array = _astar.get_point_path(start_cell, end_cell)
 	if grid_path.is_empty():
 		return PackedVector2Array()
@@ -84,7 +119,7 @@ func find_path(from: Vector2, to: Vector2, unit_type: GameTypes.UnitType) -> Pac
 	result.append(from)
 	for i: int in range(1, grid_path.size() - 1):
 		result.append(grid_path[i] + Vector2(CELL_SIZE * 0.5, CELL_SIZE * 0.5))
-	result.append(to)
+	result.append(final_to)
 	return result
 
 

@@ -203,6 +203,13 @@ func _spawn_default_buildings() -> void:
 		var bid: int = _spawn_building(_camp_def, GameTypes.TeamID.TEAM_B, pos)
 		_original_camps[GameTypes.TeamID.TEAM_B].append(bid)
 
+	if _terrain_map != null:
+		var blocked: Array[Rect2] = []
+		for b: BuildingEntity in _buildings.values():
+			var half: Vector2 = Vector2(64.0, 44.0) if b.building_type == GameTypes.BuildingType.CAPITAL else Vector2(36.0, 26.0)
+			blocked.append(Rect2(b.position - half, half * 2.0))
+		_terrain_map.set_blocked_footprints(blocked)
+
 
 func _spawn_building(def: BuildingDefinition, owner: GameTypes.TeamID, pos: Vector2) -> int:
 	var bid: int = _next_building_id
