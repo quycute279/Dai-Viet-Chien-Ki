@@ -10,6 +10,8 @@ var _tracers: Array[Dictionary] = []
 
 var _tex_arrow: Texture2D = load("res://assets/runtime/fx/fx_arrow_projectile_v001.png") as Texture2D
 var _tex_slash: Texture2D = load("res://assets/runtime/fx/fx_melee_slash_v001.png") as Texture2D
+var _tex_hit_spark: Texture2D = load("res://assets/runtime/fx/fx_hit_spark_v001.png") as Texture2D
+var _tex_death_smoke: Texture2D = load("res://assets/runtime/fx/fx_death_smoke_v001.png") as Texture2D
 
 
 func setup(
@@ -107,6 +109,7 @@ func _perform_attack(attacker: UnitEntity, target: UnitEntity) -> void:
 	var is_ranged: bool = attacker.definition.unit_type == GameTypes.UnitType.ARCHER
 	var ttl_val: float = 0.24 if is_ranged else 0.26
 	_tracers.append({
+		"kind": "tracer",
 		"from": attacker.position,
 		"to": target.position,
 		"is_ranged": is_ranged,
@@ -114,6 +117,21 @@ func _perform_attack(attacker: UnitEntity, target: UnitEntity) -> void:
 		"ttl": ttl_val,
 		"max_ttl": ttl_val,
 	})
+	_tracers.append({
+		"kind": "hit_spark",
+		"from": target.position,
+		"to": target.position,
+		"ttl": 0.28,
+		"max_ttl": 0.28,
+	})
+	if not target.alive:
+		_tracers.append({
+			"kind": "death_smoke",
+			"from": target.position,
+			"to": target.position,
+			"ttl": 0.45,
+			"max_ttl": 0.45,
+		})
 
 
 func _update_tracers(delta: float) -> void:
@@ -128,12 +146,31 @@ func _update_tracers(delta: float) -> void:
 
 func _draw() -> void:
 	for t: Dictionary in _tracers:
+		var kind: String = String(t.get("kind", "tracer"))
 		var from_p: Vector2 = t["from"]
 		var to_p: Vector2 = t["to"]
 		var max_ttl: float = float(t.get("max_ttl", 0.16))
 		var ttl: float = float(t["ttl"])
 		var progress: float = clampf(1.0 - ttl / maxf(0.001, max_ttl), 0.0, 1.0)
 		var alpha: float = clampf(ttl / maxf(0.001, max_ttl * 0.5), 0.0, 1.0)
+		if kind == "hit_spark" and _tex_hit_spark != null:
+			var f_idx: int = clampi(int(floorf(progress * 4.0)), 0, 3)
+			draw_texture_rect_region(
+				_tex_hit_spark,
+				Rect2(to_p + Vector2(-20.0, -40.0), Vector2(40.0, 40.0)),
+				Rect2(float(f_idx) * 64.0, 0.0, 64.0, 64.0),
+				Color(1.0, 1.0, 1.0, alpha)
+			)
+			continue
+		if kind == "death_smoke" and _tex_death_smoke != null:
+			var d_idx: int = clampi(int(floorf(progress * 4.0)), 0, 3)
+			draw_texture_rect_region(
+				_tex_death_smoke,
+				Rect2(to_p + Vector2(-28.0, -56.0), Vector2(56.0, 56.0)),
+				Rect2(float(d_idx) * 64.0, 0.0, 64.0, 64.0),
+				Color(1.0, 1.0, 1.0, alpha)
+			)
+			continue
 		var angle: float = (to_p - from_p).angle()
 		if bool(t.get("is_ranged", false)) and _tex_arrow != null:
 			var pos: Vector2 = from_p.lerp(to_p, progress) + Vector2(0.0, -18.0)

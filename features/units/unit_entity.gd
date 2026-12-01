@@ -76,6 +76,7 @@ var _enemy_idle_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
 	GameTypes.UnitType.SUPPLY: load("res://assets/runtime/units/sheet_mongol_supply_idle_v001.png") as Texture2D,
 }
 var _sheet_mongol_king_idle: Texture2D = load("res://assets/runtime/units/sheet_mongol_king_idle_v001.png") as Texture2D
+var _fx_dust: Texture2D = load("res://assets/runtime/fx/fx_dust_puff_v001.png") as Texture2D
 var _anim_time: float = 0.0
 var _idle_time: float = 0.0
 var _attack_anim_timer: float = 0.0
@@ -270,6 +271,15 @@ func _draw() -> void:
 				Rect2(float(atk_idx) * atk_cell, 0.0, atk_cell, atk_cell)
 			)
 		elif _is_moving and walk_sheet != null:
+			if _fx_dust != null and not is_king and (definition.unit_type == GameTypes.UnitType.CAVALRY or definition.unit_type == GameTypes.UnitType.ELEPHANT):
+				var dust_idx: int = int(floorf(_anim_time * 8.0)) % 4
+				var dust_sz: float = 38.0 if definition.unit_type == GameTypes.UnitType.ELEPHANT else 28.0
+				draw_texture_rect_region(
+					_fx_dust,
+					Rect2(-sprite_size * 0.45, 5.0 - dust_sz, dust_sz, dust_sz),
+					Rect2(float(dust_idx) * 64.0, 0.0, 64.0, 64.0),
+					Color(1.0, 1.0, 1.0, 0.55)
+				)
 			var cell_px: float = 192.0 if (not is_king and definition.unit_type == GameTypes.UnitType.ELEPHANT) else 128.0
 			var fps: float = 10.0 if (not is_king and definition.unit_type == GameTypes.UnitType.CAVALRY) else (6.0 if (not is_king and definition.unit_type == GameTypes.UnitType.ELEPHANT) else 7.0)
 			var frame_idx: int = int(floorf(_anim_time * fps)) % 4
