@@ -4,6 +4,7 @@ extends Control
 
 signal recruit_requested(unit_type: GameTypes.UnitType)
 signal ai_toggled(enabled: bool)
+signal fog_toggled(enabled: bool)
 signal pause_requested
 
 var _session: GameSession
@@ -13,11 +14,13 @@ var _selection: SelectionController
 var _camera: Camera2D
 var _camera_controller: CameraController
 var _debug_panel: PanelContainer
+var _fog_of_war: FogOfWar
 var _catalog: UnitCatalog = UnitCatalog.new()
 
 var _status_label: Label
 var _selection_label: Label
 var _ai_button: Button
+var _fog_button: Button
 var _mode_buttons: Dictionary[SelectionController.TouchMode, Button] = {}
 var _additive_button: Button
 var _right_panel: PanelContainer
@@ -32,7 +35,8 @@ func setup(
 	p_selection: SelectionController,
 	p_camera: Camera2D = null,
 	p_camera_controller: CameraController = null,
-	p_debug_panel: PanelContainer = null
+	p_debug_panel: PanelContainer = null,
+	p_fog_of_war: FogOfWar = null
 ) -> void:
 	_session = p_session
 	_world_manager = p_world_manager
@@ -41,6 +45,7 @@ func setup(
 	_camera = p_camera
 	_camera_controller = p_camera_controller
 	_debug_panel = p_debug_panel
+	_fog_of_war = p_fog_of_war
 	_build_ui()
 	if _selection != null and not _selection.touch_mode_changed.is_connected(_on_touch_mode_changed):
 		_selection.touch_mode_changed.connect(_on_touch_mode_changed)
@@ -71,7 +76,7 @@ func _build_ui() -> void:
 	_minimap.offset_right = 252.0
 	_minimap.offset_bottom = 147.0
 	add_child(_minimap)
-	_minimap.setup(_world_manager, _army_manager, _camera, _camera_controller)
+	_minimap.setup(_world_manager, _army_manager, _camera, _camera_controller, _fog_of_war)
 
 	# Top-right status bar
 	var top_panel: PanelContainer = PanelContainer.new()
@@ -94,6 +99,9 @@ func _build_ui() -> void:
 	_ai_button = _make_button("AI: ON", Vector2(84.0, 44.0), _on_ai_pressed)
 	top_hbox.add_child(_ai_button)
 
+	_fog_button = _make_button("Fog: ON", Vector2(84.0, 44.0), _on_fog_pressed)
+	top_hbox.add_child(_fog_button)
+
 	top_hbox.add_child(_make_button("Menu", Vector2(84.0, 44.0), func() -> void:
 		pause_requested.emit()
 	))
@@ -106,46 +114,58 @@ func _build_ui() -> void:
 	# Mobile Right-side Touch Action Bar
 	_right_panel = PanelContainer.new()
 	_right_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	_right_panel.offset_left = -148.0
-	_right_panel.offset_top = -210.0
+	_right_panel.offset_left = -152.0
+	_right_panel.offset_top = -250.0
 	_right_panel.offset_right = -12.0
-	_right_panel.offset_bottom = 170.0
+	_right_panel.offset_bottom = 195.0
 	add_child(_right_panel)
 
 	var right_vbox: VBoxContainer = VBoxContainer.new()
-	right_vbox.add_theme_constant_override("separation", 8)
+	right_vbox.add_theme_constant_override("separation", 6)
 	_right_panel.add_child(right_vbox)
 
-	var btn_select: Button = _make_button("Chon", Vector2(120.0, 46.0), func() -> void:
+	var btn_smart: Button = _make_button("Tu dong", Vector2(124.0, 44.0), func() -> void:
+		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.SMART)
+	)
+	var btn_select: Button = _make_button("Chi chon", Vector2(124.0, 42.0), func() -> void:
 		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.SELECT)
 	)
-	var btn_move: Button = _make_button("Di chuyen", Vector2(120.0, 46.0), func() -> void:
+	var btn_move: Button = _make_button("Di chuyen", Vector2(124.0, 42.0), func() -> void:
 		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.MOVE)
 	)
-	var btn_attack: Button = _make_button("Tan cong", Vector2(120.0, 46.0), func() -> void:
+	var btn_attack: Button = _make_button("Tan cong", Vector2(124.0, 42.0), func() -> void:
 		if _selection != null: _selection.set_touch_mode(SelectionController.TouchMode.ATTACK)
 	)
+	_mode_buttons[SelectionController.TouchMode.SMART] = btn_smart
 	_mode_buttons[SelectionController.TouchMode.SELECT] = btn_select
 	_mode_buttons[SelectionController.TouchMode.MOVE] = btn_move
 	_mode_buttons[SelectionController.TouchMode.ATTACK] = btn_attack
+	right_vbox.add_child(btn_smart)
 	right_vbox.add_child(btn_select)
 	right_vbox.add_child(btn_move)
 	right_vbox.add_child(btn_attack)
 
-	_additive_button = _make_button("Chon them: OFF", Vector2(120.0, 42.0), _on_additive_pressed)
+	_additive_button = _make_button("Chon them: OFF", Vector2(124.0, 40.0), _on_additive_pressed)
 	right_vbox.add_child(_additive_button)
 
-	right_vbox.add_child(_make_button("Chon tat ca", Vector2(120.0, 44.0), func() -> void:
+	right_vbox.add_child(_make_button("Chon cum", Vector2(124.0, 42.0), func() -> void:
+		if _selection != null and _camera != null:
+			_selection.select_cluster_near(_camera.position, 320.0)
+	))
+	right_vbox.add_child(_make_button("Chon tat ca", Vector2(124.0, 42.0), func() -> void:
 		if _selection != null: _selection.select_all_controlled()
+	))
+	right_vbox.add_child(_make_button("Bo chon", Vector2(124.0, 40.0), func() -> void:
+		if _selection != null: _selection.clear_selection()
 	))
 
 	var zoom_row: HBoxContainer = HBoxContainer.new()
 	zoom_row.add_theme_constant_override("separation", 6)
 	right_vbox.add_child(zoom_row)
-	zoom_row.add_child(_make_button("Zoom +", Vector2(57.0, 44.0), func() -> void:
+	zoom_row.add_child(_make_button("Zoom +", Vector2(59.0, 42.0), func() -> void:
 		if _camera_controller != null: _camera_controller.zoom_by(0.15)
 	))
-	zoom_row.add_child(_make_button("Zoom -", Vector2(57.0, 44.0), func() -> void:
+	zoom_row.add_child(_make_button("Zoom -", Vector2(59.0, 42.0), func() -> void:
 		if _camera_controller != null: _camera_controller.zoom_by(-0.15)
 	))
 
@@ -310,3 +330,9 @@ func _on_ai_pressed() -> void:
 	var next_on: bool = _ai_button.text != "AI: ON"
 	_ai_button.text = "AI: ON" if next_on else "AI: OFF"
 	ai_toggled.emit(next_on)
+
+
+func _on_fog_pressed() -> void:
+	var next_on: bool = _fog_button.text != "Fog: ON"
+	_fog_button.text = "Fog: ON" if next_on else "Fog: OFF"
+	fog_toggled.emit(next_on)

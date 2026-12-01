@@ -1,6 +1,6 @@
 class_name UnitEntity
 extends Node2D
-## Runtime unit instance with greybox presentation decoupled from simulation state.
+## Runtime unit instance with detailed procedural top-down silhouettes decoupled from simulation state.
 
 enum OrderState { IDLE, MOVE, ATTACK, HOLD, RETREAT }
 
@@ -109,56 +109,82 @@ func _draw() -> void:
 		return
 	var r: float = get_radius()
 	var base_color: Color = TEAM_COLORS.get(team, Color.GRAY)
-	var border_color: Color = Color(1.0, 0.85, 0.2, 1.0) if is_king else Color(0.08, 0.1, 0.12, 0.9)
+	var trim_color: Color = Color(1.0, 0.85, 0.2, 1.0) if is_king else Color(0.10, 0.12, 0.14, 0.9)
+	var angle: float = facing.angle()
 
+	# Selection halo
 	if selected:
-		draw_arc(Vector2.ZERO, r + 5.0, 0.0, TAU, 28, Color(0.35, 1.0, 0.45, 0.95), 2.0)
+		draw_arc(Vector2.ZERO, r + 6.0, 0.0, TAU, 28, Color(0.35, 1.0, 0.45, 0.95), 2.2)
+
+	# Soft ground shadow
+	draw_circle(Vector2(2.0, 3.0), r * 0.95, Color(0.0, 0.0, 0.0, 0.30))
 
 	match definition.unit_type:
 		GameTypes.UnitType.INFANTRY:
+			# Armored body + round shield + spear
 			draw_circle(Vector2.ZERO, r, base_color)
-			draw_arc(Vector2.ZERO, r, 0.0, TAU, 24, border_color, 2.0 if is_king else 1.5)
+			draw_arc(Vector2.ZERO, r, 0.0, TAU, 24, trim_color, 2.5 if is_king else 1.5)
+			var spear_tip: Vector2 = Vector2(r * 1.65, 3.0).rotated(angle)
+			draw_line(Vector2(0, 3.0).rotated(angle), spear_tip, Color(0.82, 0.84, 0.88), 2.0)
+			draw_circle(Vector2(r * 0.45, -4.0).rotated(angle), 4.5, Color(0.78, 0.65, 0.35))
 		GameTypes.UnitType.CAVALRY:
-			var angle: float = facing.angle()
-			var pts: PackedVector2Array = PackedVector2Array([
+			# Horse silhouette + rider + lance
+			var horse: PackedVector2Array = PackedVector2Array([
 				Vector2(r * 1.25, 0).rotated(angle),
-				Vector2(0, r * 0.8).rotated(angle),
-				Vector2(-r, 0).rotated(angle),
-				Vector2(0, -r * 0.8).rotated(angle),
+				Vector2(0, r * 0.65).rotated(angle),
+				Vector2(-r * 1.1, r * 0.45).rotated(angle),
+				Vector2(-r * 1.1, -r * 0.45).rotated(angle),
+				Vector2(0, -r * 0.65).rotated(angle),
 			])
-			draw_colored_polygon(pts, base_color)
-			draw_polyline(pts + PackedVector2Array([pts[0]]), border_color, 1.5)
+			draw_colored_polygon(horse, Color(0.46, 0.30, 0.18, 1.0))
+			draw_polyline(horse + PackedVector2Array([horse[0]]), trim_color, 1.5)
+			draw_circle(Vector2.ZERO, r * 0.55, base_color)
+			draw_line(Vector2.ZERO, Vector2(r * 1.6, 4.0).rotated(angle), Color(0.85, 0.85, 0.90), 2.0)
 		GameTypes.UnitType.ELEPHANT:
-			var rect: Rect2 = Rect2(Vector2(-r, -r), Vector2(r * 2.0, r * 2.0))
-			draw_rect(rect, base_color, true)
-			draw_rect(rect, border_color, false, 2.0)
-		GameTypes.UnitType.ARCHER:
-			var angle: float = facing.angle()
-			var pts: PackedVector2Array = PackedVector2Array([
-				Vector2(r * 1.2, 0).rotated(angle),
-				Vector2(-r * 0.9, r * 0.9).rotated(angle),
-				Vector2(-r * 0.9, -r * 0.9).rotated(angle),
+			# War elephant body + tusks + royal howdah
+			var body_rect: PackedVector2Array = PackedVector2Array([
+				Vector2(r * 0.95, -r * 0.65).rotated(angle),
+				Vector2(r * 0.95, r * 0.65).rotated(angle),
+				Vector2(-r * 0.9, r * 0.72).rotated(angle),
+				Vector2(-r * 0.9, -r * 0.72).rotated(angle),
 			])
-			draw_colored_polygon(pts, base_color)
-			draw_polyline(pts + PackedVector2Array([pts[0]]), border_color, 1.5)
+			draw_colored_polygon(body_rect, Color(0.45, 0.46, 0.48, 1.0))
+			draw_polyline(body_rect + PackedVector2Array([body_rect[0]]), trim_color, 2.0)
+			# Tusks
+			draw_line(Vector2(r * 0.8, -6).rotated(angle), Vector2(r * 1.35, -9).rotated(angle), Color(0.96, 0.94, 0.85), 3.0)
+			draw_line(Vector2(r * 0.8, 6).rotated(angle), Vector2(r * 1.35, 9).rotated(angle), Color(0.96, 0.94, 0.85), 3.0)
+			# Howdah in team color
+			draw_circle(Vector2.ZERO, r * 0.52, base_color)
+			draw_arc(Vector2.ZERO, r * 0.52, 0.0, TAU, 16, Color(0.95, 0.82, 0.30), 2.0)
+		GameTypes.UnitType.ARCHER:
+			# Hooded archer + bow arc
+			draw_circle(Vector2.ZERO, r * 0.88, base_color)
+			draw_arc(Vector2.ZERO, r * 0.88, 0.0, TAU, 18, trim_color, 1.5)
+			draw_arc(Vector2(3.0, 0.0).rotated(angle), r * 0.95, angle - 0.9, angle + 0.9, 10, Color(0.75, 0.52, 0.25), 2.2)
 		GameTypes.UnitType.SUPPLY:
-			var pts: PackedVector2Array = PackedVector2Array()
-			for i: int in 6:
-				var a: float = TAU * float(i) / 6.0
-				pts.append(Vector2(cos(a), sin(a)) * r)
-			draw_colored_polygon(pts, base_color.lightened(0.15))
-			draw_polyline(pts + PackedVector2Array([pts[0]]), border_color, 1.5)
-			draw_line(Vector2(-4, 0), Vector2(4, 0), Color.WHITE, 2.0)
-			draw_line(Vector2(0, -4), Vector2(0, 4), Color.WHITE, 2.0)
+			# Supply cart + crates + cross emblem
+			var cart: PackedVector2Array = PackedVector2Array([
+				Vector2(r, -r * 0.75).rotated(angle),
+				Vector2(r, r * 0.75).rotated(angle),
+				Vector2(-r, r * 0.75).rotated(angle),
+				Vector2(-r, -r * 0.75).rotated(angle),
+			])
+			draw_colored_polygon(cart, Color(0.55, 0.40, 0.24, 1.0))
+			draw_polyline(cart + PackedVector2Array([cart[0]]), base_color, 2.0)
+			draw_circle(Vector2.ZERO, 6.0, base_color.lightened(0.2))
+			draw_line(Vector2(-3.5, 0), Vector2(3.5, 0), Color.WHITE, 1.8)
+			draw_line(Vector2(0, -3.5), Vector2(0, 3.5), Color.WHITE, 1.8)
 
 	if is_king:
-		draw_circle(Vector2.ZERO, 4.5, Color(1.0, 0.85, 0.2, 1.0))
+		# Golden crown emblem
+		draw_circle(Vector2.ZERO, 6.5, Color(1.0, 0.85, 0.2, 1.0))
+		draw_arc(Vector2.ZERO, r + 2.0, 0.0, TAU, 24, Color(1.0, 0.85, 0.2, 0.85), 2.0)
 
 	if health < max_health or selected:
-		var bar_w: float = maxf(20.0, r * 2.2)
+		var bar_w: float = maxf(22.0, r * 2.2)
 		var bar_h: float = 3.5
-		var bar_pos: Vector2 = Vector2(-bar_w * 0.5, -r - 9.0)
-		draw_rect(Rect2(bar_pos, Vector2(bar_w, bar_h)), Color(0.1, 0.1, 0.1, 0.85), true)
+		var bar_pos: Vector2 = Vector2(-bar_w * 0.5, -r - 10.0)
+		draw_rect(Rect2(bar_pos, Vector2(bar_w, bar_h)), Color(0.1, 0.1, 0.1, 0.88), true)
 		var ratio: float = clampf(health / max_health, 0.0, 1.0)
 		var fill_color: Color = Color(0.25, 0.9, 0.35) if ratio > 0.4 else Color(0.95, 0.3, 0.25)
 		draw_rect(Rect2(bar_pos, Vector2(bar_w * ratio, bar_h)), fill_color, true)

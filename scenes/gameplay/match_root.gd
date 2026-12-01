@@ -20,6 +20,7 @@ var _defeat_evaluator: DefeatEvaluator
 var _camera_controller: CameraController
 var _logistics_system: LogisticsSystem
 var _ai_controller: AIController
+var _fog_of_war: FogOfWar
 
 var _settings: SettingsStore = SettingsStore.new()
 var _hud: MatchHud
@@ -106,22 +107,33 @@ func _ready() -> void:
 	add_child(_ai_controller)
 	_ai_controller.setup(_session, _world_manager, _army_manager)
 
+	_fog_of_war = FogOfWar.new()
+	_fog_of_war.name = "FogOfWar"
+	_world_root.add_child(_fog_of_war)
+	_fog_of_war.setup(_session, _world_manager, _army_manager, _world_scale, _settings.player_team)
+
 	_setup_ui(debug_panel)
 
 	_session.state_changed.connect(_on_session_state_changed)
 	_session.match_finished.connect(_on_match_finished)
 	_session.session_reset.connect(_on_session_reset)
 	_spawn_initial_forces()
+	_fog_of_war.refresh_now()
 
 
 func _setup_ui(debug_panel: PanelContainer) -> void:
 	_hud = MatchHud.new()
 	_hud.name = "MatchHud"
 	_ui_layer.add_child(_hud)
-	_hud.setup(_session, _world_manager, _army_manager, _selection, _camera, _camera_controller, debug_panel)
+	_hud.setup(_session, _world_manager, _army_manager, _selection, _camera, _camera_controller, debug_panel, _fog_of_war)
 	_hud.set_mobile_controls_visible(_settings.show_mobile_controls)
 	_hud.recruit_requested.connect(_on_recruit_requested)
 	_hud.ai_toggled.connect(func(on: bool) -> void: _ai_controller.enabled = on)
+	_hud.fog_toggled.connect(func(on: bool) -> void:
+		_fog_of_war.enabled = on
+		if on:
+			_fog_of_war.refresh_now()
+	)
 	_hud.pause_requested.connect(_on_pause_requested)
 	_hud.visible = false
 
@@ -165,6 +177,7 @@ func _setup_ui(debug_panel: PanelContainer) -> void:
 func _on_start_match_requested(player_team: GameTypes.TeamID, ai_difficulty: int, ai_enabled: bool) -> void:
 	_in_main_menu = false
 	_selection.controlled_team = player_team
+	_fog_of_war.set_player_team(player_team)
 	_ai_controller.controlled_team = GameTypes.TeamID.TEAM_B if player_team == GameTypes.TeamID.TEAM_A else GameTypes.TeamID.TEAM_A
 	_ai_controller.set_difficulty(ai_difficulty)
 	_ai_controller.enabled = ai_enabled

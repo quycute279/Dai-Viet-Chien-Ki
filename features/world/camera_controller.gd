@@ -1,6 +1,6 @@
 class_name CameraController
 extends Node
-## Drives Camera2D with WASD, mouse wheel, and mobile/on-screen pan & zoom controls.
+## Drives Camera2D with WASD, mouse wheel, trackpad/mobile pinch-to-zoom, and virtual pan controls.
 
 @export var pan_speed: float = 900.0
 @export var min_zoom: float = 0.45
@@ -10,6 +10,8 @@ extends Node
 
 var _camera: Camera2D
 var _virtual_pan: Vector2 = Vector2.ZERO
+var _touch_points: Dictionary[int, Vector2] = {}
+var _last_pinch_dist: float = 0.0
 
 
 func setup(p_camera: Camera2D) -> void:
@@ -63,6 +65,27 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("zoom_out"):
 		zoom_by(-zoom_step)
 		get_viewport().set_input_as_handled()
+	elif event is InputEventMagnifyGesture:
+		var mg: InputEventMagnifyGesture = event as InputEventMagnifyGesture
+		zoom_by((mg.factor - 1.0) * 0.5)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventScreenTouch:
+		var st: InputEventScreenTouch = event as InputEventScreenTouch
+		if st.pressed:
+			_touch_points[st.index] = st.position
+		else:
+			_touch_points.erase(st.index)
+			_last_pinch_dist = 0.0
+	elif event is InputEventScreenDrag:
+		var sd: InputEventScreenDrag = event as InputEventScreenDrag
+		_touch_points[sd.index] = sd.position
+		if _touch_points.size() == 2:
+			var pts: Array = _touch_points.values()
+			var dist: float = (pts[0] as Vector2).distance_to(pts[1] as Vector2)
+			if _last_pinch_dist > 0.0:
+				zoom_by((dist - _last_pinch_dist) * 0.003)
+			_last_pinch_dist = dist
+			get_viewport().set_input_as_handled()
 
 
 func _clamp_camera() -> void:

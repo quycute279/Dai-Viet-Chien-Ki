@@ -34,9 +34,14 @@ func _run_all() -> void:
 	var army_mgr: ArmyManager = match_root.get_node("ArmyManager") as ArmyManager
 	var world_mgr: WorldManager = match_root.get_node("WorldManager") as WorldManager
 	var defeat_eval: DefeatEvaluator = match_root.get_node("DefeatEvaluator") as DefeatEvaluator
+	var fog: FogOfWar = main_scene.get_node("WorldRoot/FogOfWar") as FogOfWar
 	_check(army_mgr.get_living_population(GameTypes.TeamID.TEAM_A) == 12, "Team A spawns 11 roster + 1 King = 12")
 	_check(army_mgr.get_living_population(GameTypes.TeamID.TEAM_B) == 12, "Team B spawns 11 roster + 1 King = 12")
 	_check(world_mgr.query_buildings(GameTypes.TeamID.NONE, GameTypes.BuildingType.CAMP).size() == 12, "12 camps present")
+	_check(fog != null and fog.is_position_visible(Vector2(260.0, 1080.0)), "Team A capital visible under Fog of War")
+	_check(fog != null and not fog.is_position_visible(Vector2(3580.0, 1080.0)), "Team B capital hidden under Fog of War")
+	var king_b_unit: UnitEntity = army_mgr.get_unit_entity(defeat_eval._king_ids[GameTypes.TeamID.TEAM_B])
+	_check(king_b_unit != null and not king_b_unit.visible, "Enemy King hidden under Fog of War")
 
 	session.transition_to(GameTypes.MatchState.PLAYING)
 	_check(army_mgr.get_initial_population(GameTypes.TeamID.TEAM_A) == 12, "Initial population frozen at 12")

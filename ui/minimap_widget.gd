@@ -6,6 +6,7 @@ var _world_manager: WorldManager
 var _army_manager: ArmyManager
 var _camera: Camera2D
 var _camera_controller: CameraController
+var _fog_of_war: FogOfWar
 var _dragging: bool = false
 
 
@@ -13,12 +14,14 @@ func setup(
 	p_world_manager: WorldManager,
 	p_army_manager: ArmyManager,
 	p_camera: Camera2D,
-	p_camera_controller: CameraController
+	p_camera_controller: CameraController,
+	p_fog_of_war: FogOfWar = null
 ) -> void:
 	_world_manager = p_world_manager
 	_army_manager = p_army_manager
 	_camera = p_camera
 	_camera_controller = p_camera_controller
+	_fog_of_war = p_fog_of_war
 	custom_minimum_size = Vector2(240.0, 135.0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
@@ -73,9 +76,11 @@ func _draw() -> void:
 			var r: float = 5.0 if b.building_type == GameTypes.BuildingType.CAPITAL else 3.2
 			draw_rect(Rect2(p - Vector2(r, r), Vector2(r * 2.0, r * 2.0)), c, true)
 
-	# Living units
+	# Living units (respect Fog of War)
 	if _army_manager != null:
 		for u: UnitEntity in _army_manager.get_all_living_units():
+			if _fog_of_war != null and not _fog_of_war.is_unit_visible_to_player(u):
+				continue
 			var c: Color = Color(1.0, 0.85, 0.2) if u.is_king else UnitEntity.TEAM_COLORS.get(u.team, Color.WHITE)
 			var p: Vector2 = Vector2(u.position.x * sx, u.position.y * sy)
 			draw_circle(p, 2.2 if u.is_king else 1.6, c)
