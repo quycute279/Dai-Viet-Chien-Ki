@@ -1,0 +1,33 @@
+{
+  "batch": "batch_07a_mongol_key_poses",
+  "status": "approved",
+  "historical_status": "inferred",
+  "period": "13th century",
+  "faction": "yuan_mongol",
+  "assets": [
+    {
+      "id": "unit_mongol_infantry_v001",
+      "runtime_paths": ["res://assets/runtime/units/unit_mongol_infantry_v001.png"],
+      "size_px": [128, 128],
+      "pivot": "bottom_center_feet"
+    },
+    {
+      "id": "unit_mongol_archer_v001",
+      "runtime_paths": ["res://assets/runtime/units/unit_mongol_archer_v001.png"],
+      "size_px": [128, 128],
+      "pivot": "bottom_center_feet"
+    },
+    {
+      "id": "unit_mongol_cavalry_v001",
+      "runtime_paths": ["res://assets/runtime/units/unit_mongol_cavalry_v001.png"],
+      "size_px": [128, 128],
+      "pivot": "bottom_center_feet"
+    },
+    {
+      "id": "unit_mongol_king_v001",
+      "runtime_paths": ["res://assets/runtime/units/unit_mongol_king_v001.png"],
+      "size_px": [128, 128],
+      "pivot": "bottom_center_feet"
+    }
+  ]
+}
