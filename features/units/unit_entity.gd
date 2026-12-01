@@ -31,6 +31,7 @@ var _walk_sheets: Dictionary[GameTypes.UnitType, Texture2D] = {
 	GameTypes.UnitType.ARCHER: load("res://assets/runtime/units/sheet_tran_archer_walk_v001.png") as Texture2D,
 	GameTypes.UnitType.CAVALRY: load("res://assets/runtime/units/sheet_tran_cavalry_walk_v001.png") as Texture2D,
 	GameTypes.UnitType.ELEPHANT: load("res://assets/runtime/units/sheet_tran_elephant_walk_v001.png") as Texture2D,
+	GameTypes.UnitType.SUPPLY: load("res://assets/runtime/units/sheet_tran_supply_walk_v001.png") as Texture2D,
 }
 var _sheet_king_walk: Texture2D = load("res://assets/runtime/units/sheet_tran_king_walk_v001.png") as Texture2D
 var _anim_time: float = 0.0
